@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Galeria 3D</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #090d16;
+      color: #f8fafc;
+      overflow-x: hidden;
+    }
+
+    .card-categoria {
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+
+    .card-categoria:hover {
+      transform: translateY(-4px);
+      border-color: rgba(56, 189, 248, 0.55);
+      box-shadow: 0 14px 30px -10px rgba(2, 132, 199, 0.28);
+    }
+
+    .card-personagem {
+      transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .card-personagem:hover {
+      transform: translateY(-3px);
+      border-color: rgba(129, 140, 248, 0.55);
+      background-color: rgba(30, 41, 59, 0.95);
+    }
+
+    model-viewer {
+      width: 100%;
+      height: 100%;
+      min-height: 360px;
+      background: transparent;
+      --poster-color: transparent;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Cabeçalho principal -->
+  <header class="sticky top-0 z-30 backdrop-blur-md bg-slate-950/85 border-b border-slate-800/80">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <button
+          id="btn-voltar"
+          onclick="voltarParaCategorias()"
+          class="hidden items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-sm font-semibold text-slate-100 transition cursor-pointer shrink-0"
+          aria-label="Voltar para categorias"
+        >
+          <span>←</span>
+          <span>Categorias</span>
+        </button>
+        <div class="min-w-0">
+          <h1 id="titulo-topo" class="text-lg sm:text-2xl font-extrabold tracking-tight text-white truncate">
+            Galeria 3D
+          </h1>
+          <p id="subtitulo-topo" class="text-xs sm:text-sm text-slate-400 truncate">
+            Escolha uma categoria para explorar os personagens
+          </p>
+        </div>
+      </div>
+
+      <div id="contador-itens" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-slate-900 border border-slate-800 text-sky-400 shrink-0">
+        5 categorias
+      </div>
+    </div>
+  </header>
+
+  <!-- Conteúdo principal -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 sm:py-8">
+    <!-- Grade de Categorias -->
+    <section id="secao-categorias">
+      <div id="grade-categorias" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6"></div>
+    </section>
+
+    <!-- Grade de Personagens da Categoria Selecionada -->
+    <section id="secao-personagens" class="hidden">
+      <div id="grade-personagens" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6"></div>
+    </section>
+  </main>
+
+  <!-- Modal / Tela de Visualização 3D -->
+  <div
+    id="tela-3d"
+    class="hidden fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-md flex flex-col justify-between p-3 sm:p-6"
+  >
+    <!-- Topo do visualizador 3D -->
+    <div class="max-w-5xl w-full mx-auto flex items-center justify-between gap-3 bg-slate-900/90 border border-slate-800 rounded-2xl px-4 py-3">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <h2 id="nome-3d" class="text-base sm:text-xl font-bold text-white truncate">Personagem</h2>
+          <span id="badge-modelo" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30 shrink-0">
+            Modelo 1/1
+          </span>
+        </div>
+        <p id="categoria-3d" class="text-xs text-slate-400 truncate">Categoria</p>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          onclick="recarregar3D()"
+          class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-xs sm:text-sm font-semibold text-slate-200 transition cursor-pointer"
+        >
+          Recarregar
+        </button>
+        <button
+          onclick="fechar3D()"
+          class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 active:scale-95 text-xs sm:text-sm font-bold text-white transition cursor-pointer"
+        >
+          Fechar ✕
+        </button>
+      </div>
+    </div>
+
+    <!-- Área central do visualizador 3D -->
+    <div id="container-viewer-3d" class="relative flex-1 max-w-5xl w-full mx-auto my-3 rounded-2xl overflow-hidden border border-slate-800 bg-slate-900/60">
+      <img
+        id="fundo-3d"
+        src=""
+        alt=""
+        class="hidden absolute inset-0 w-full h-full object-cover opacity-65 pointer-events-none select-none z-0"
+      />
+      <div
+        id="overlay-fundo-3d"
+        class="hidden absolute inset-0 bg-gradient-to-t from-slate-950/70 via-slate-950/20 to-slate-950/60 pointer-events-none z-0"
+      ></div>
+      <model-viewer
+        id="viewer-3d"
+        class="relative z-10"
+        camera-controls
+        auto-rotate
+        rotation-per-second="22deg"
+        shadow-intensity="0.8"
+        exposure="0.95"
+        environment-image="legacy"
+        ar
+        ar-modes="webxr scene-viewer quick-look"
+      ></model-viewer>
+
+      <!-- Indicador de carregamento -->
+      <div
+        id="carregando-3d"
+        class="hidden absolute inset-0 z-20 bg-slate-950/80 backdrop-blur-xs flex flex-col items-center justify-center gap-3 p-4 text-center pointer-events-none"
+      >
+        <div class="w-10 h-10 rounded-full border-4 border-sky-400/30 border-t-sky-400 animate-spin"></div>
+        <p id="texto-porcentagem" class="text-sm font-semibold text-sky-300">Carregando 3D... 0%</p>
+      </div>
+
+      <!-- Setas laterais para alternar entre múltiplos modelos do mesmo personagem -->
+      <button
+        id="btn-modelo-anterior"
+        onclick="alternarModelo(-1)"
+        class="hidden absolute left-3 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-slate-900/85 hover:bg-slate-800 border border-slate-700 text-white font-bold text-lg items-center justify-center shadow-lg transition active:scale-95 cursor-pointer"
+        aria-label="Modelo anterior"
+      >
+        ‹
+      </button>
+
+      <button
+        id="btn-proximo-modelo"
+        onclick="alternarModelo(1)"
+        class="hidden absolute right-3 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-slate-900/85 hover:bg-slate-800 border border-slate-700 text-white font-bold text-lg items-center justify-center shadow-lg transition active:scale-95 cursor-pointer"
+        aria-label="Próximo modelo"
+      >
+        ›
+      </button>
+    </div>
+
+    <!-- Rodapé de ajuda -->
+    <div class="max-w-5xl w-full mx-auto text-center text-xs text-slate-400">
+      Arraste para girar • Pinça ou scroll para zoom • Use as setas laterais quando houver mais de um modelo
+    </div>
+  </div>
+
+  <script>
+    const GITHUB_USER = 'pedroguilhermegames1-hub';
+
+    // Repositórios conhecidos onde os arquivos .glb e imagens estão armazenados
+    const REPOS = ['Mo', 'Hynnyb', 'Modelo-3s', 'I', 'Ym', 'modelos-3d', 'modelo-3D', 'Y', 'O', 'Arrogante', 'Ndnsn', 'Vhi'];
+
+    // Dicionário preenchido dinamicamente via API do GitHub (com fallback para main/master)
+    const arquivosPorRepo = {};
+    const imagensPorRepo = {};
+
+    function rawUrl(repo, arquivo, branch = 'main') {
+      const encoded = arquivo
+        .split('/')
+        .map((parte) => encodeURIComponent(parte))
+        .join('/');
+      return `https://raw.githubusercontent.com/${GITHUB_USER}/${repo}/${branch}/${encoded}`;
+    }
+
+    function placeholderImg(texto, corFundo = '1e293b', corTexto = 'f8fafc') {
+      return `https://placehold.co/600x400/${corFundo}/${corTexto}?text=${encodeURIComponent(texto)}`;
+    }
+
+    // Categorias únicas e personagens configurados conforme solicitado
+    const CATEGORIAS = [
+      {
+        id: 'poppy-playtime',
+        nome: 'Poppy Playtime',
+        descricao: 'Brinquedos experimentais e criaturas da fábrica',
+        imagem: rawUrl('modelo-3D', 'IMG_6659.webp'),
+        fallbackImagem: placeholderImg('Poppy Playtime', '1e1b4b', 'e0e7ff'),
+        personagens: [
+          {
+            nome: 'Huggy Wuggy',
+            subtitulo: 'Capítulo 1 • Fábrica Playtime',
+            imagem: rawUrl('Mo', 'IMG_6725.jpeg'),
+            fundo3d: rawUrl('O', 'IMG_6815.jpeg'),
+            fallbackImagem: placeholderImg('Huggy Wuggy', '0f172a', '38bdf8'),
+            palavrasChave: ['huggy'],
+            modelos: [
+              rawUrl('Ym', 'Huggy Wuggy.glb'),
+              rawUrl('Vhi', 'Huggy Wuggy (1).glb'),
+              rawUrl('Vhi', 'Huggy Wuggy (2).glb')
+            ]
+          },
+          {
+            nome: 'CatNap',
+            subtitulo: 'Capítulo 3 • Deep Sleep',
+            imagem: rawUrl('Mo', 'IMG_6726.jpeg'),
+            fundo3d: rawUrl('O', 'IMG_6819.jpeg'),
+            fallbackImagem: placeholderImg('CatNap', '2e1065', 'e9d5ff'),
+            palavrasChave: ['catnap', 'purple cat'],
+            modelos: [
+              rawUrl('Modelo-3s', 'Purple Cat Monster.glb')
+            ]
+          },
+          {
+            nome: 'Hoppy Hopscotch',
+            subtitulo: 'Capítulo 3 • Smiling Critters',
+            imagem: rawUrl('Ndnsn', 'IMG_6839.jpeg'),
+            fundo3d: rawUrl('Ndnsn', 'IMG_6840.jpeg'),
+            fallbackImagem: placeholderImg('Hoppy Hopscotch', '052e16', 'bbf7d0'),
+            palavrasChave: ['hoppy', 'green rabbit', 'dusty bunny'],
+            modelos: [
+              rawUrl('Ndnsn', 'Green Rabbit Creature.glb'),
+              rawUrl('Vhi', 'Dusty Bunny.glb')
+            ]
+          },
+          {
+            nome: 'Protótipo',
+            subtitulo: 'Experimento 1006 • Poppy Playtime',
+            imagem: rawUrl('Ndnsn', 'IMG_6845.jpeg'),
+            fundo3d: rawUrl('Ndnsn', 'IMG_6846.jpeg'),
+            fallbackImagem: placeholderImg('Protótipo', '450a0a', 'fecaca'),
+            palavrasChave: ['prototype', '1006', 'mechanical claw', 'claw'],
+            modelos: [
+              rawUrl('Ndnsn', 'Mechanical Claw.glb')
+            ]
+          }
+        ]
+      },
+      {
+        id: 'marvel',
+        nome: 'Marvel',
+        descricao: 'Heróis e vilões do universo Marvel',
+        imagem: rawUrl('modelo-3D', 'IMG_6660.jpeg'),
+        fallbackImagem: placeholderImg('Marvel', '450a0a', 'fecaca'),
+        personagens: [
+          {
+            nome: 'Hulk',
+            subtitulo: 'Vingadores • Marvel',
+            imagem: rawUrl('Mo', 'IMG_6728.jpeg'),
+            fallbackImagem: placeholderImg('Hulk', '052e16', '86efac'),
+            palavrasChave: ['hulk'],
+            modelos: [
+              rawUrl('Mo', 'Hulk.glb'),
+              rawUrl('Modelo-3s', 'The Hulk.glb')
+            ]
+          },
+          {
+            nome: 'Homem-Aranha',
+            subtitulo: 'Herói da Vizinhança • Marvel',
+            imagem: rawUrl('Mo', 'IMG_6740.jpeg'),
+            fallbackImagem: placeholderImg('Homem-Aranha', '450a0a', 'fecaca'),
+            palavrasChave: ['spider', 'aranha'],
+            modelos: [
+              rawUrl('I', 'Man in Spider-Man Mask.glb'),
+              rawUrl('modelos-3d', 'Meshy_AI_Spider_Man_20261202_texture.glb')
+            ]
+          },
+          {
+            nome: 'Venom',
+            subtitulo: 'Simbionte • Marvel',
+            imagem: rawUrl('Mo', 'IMG_6731.jpeg'),
+            fallbackImagem: placeholderImg('Venom', '090d16', 'e2e8f0'),
+            palavrasChave: ['venom'],
+            modelos: [
+              rawUrl('modelo-3D', 'Venom.glb')
+            ]
+          },
+          {
+            nome: 'Thanos',
+            subtitulo: 'Titã Louco • Marvel',
+            imagem: rawUrl('Mo', 'IMG_6729.jpeg'),
+            fallbackImagem: placeholderImg('Thanos', '2e1065', 'd8b4fe'),
+            palavrasChave: ['thanos', 'titan', 'warlord'],
+            modelos: [
+              rawUrl('modelo-3D', 'Meshy_AI_Titan_Warlord_20261202_texture.glb')
+            ]
+          },
+          {
+            nome: 'Carnificina',
+            subtitulo: 'Simbionte • Marvel',
+            imagem: rawUrl('I', 'IMG_6752.jpeg'),
+            fallbackImagem: placeholderImg('Carnificina', '450a0a', 'fca5a5'),
+            palavrasChave: ['carnage'],
+            modelos: [
+              rawUrl('I', 'Carnage.glb')
+            ]
+          }
+        ]
+      },
+      {
+        id: 'fnaf',
+        nome: 'Five Nights at Freddy\'s',
+        descricao: 'Animatrônicos da pizzaria Freddy Fazbear',
+        imagem: rawUrl('I', 'IMG_6744.jpeg'),
+        fallbackImagem: placeholderImg('Five Nights at Freddy\'s', '291506', 'fde68a'),
+        personagens: [
+          {
+            nome: 'Freddy',
+            subtitulo: 'Freddy Fazbear\'s Pizza',
+            imagem: rawUrl('Y', 'IMG_6773.jpeg'),
+            fallbackImagem: placeholderImg('Freddy', '291506', 'fde68a'),
+            palavrasChave: ['freddy', 'bear'],
+            modelos: [
+              rawUrl('Ym', 'FNAF Black Bear.glb'),
+              rawUrl('Hynnyb', 'Multi-headed bear.glb')
+            ]
+          },
+          {
+            nome: 'Bonnie',
+            subtitulo: 'Freddy Fazbear\'s Pizza',
+            imagem: rawUrl('Hynnyb', 'IMG_6771.jpeg'),
+            fallbackImagem: placeholderImg('Bonnie', '1e1b4b', 'c7d2fe'),
+            palavrasChave: ['bonnie', 'withered bonnie'],
+            modelos: [
+              rawUrl('Hynnyb', 'Withered Bonnie.glb'),
+              rawUrl('Hynnyb', 'Bonnie.glb')
+            ]
+          },
+          {
+            nome: 'Chica',
+            subtitulo: 'Freddy Fazbear\'s Pizza',
+            imagem: rawUrl('Hynnyb', 'IMG_6782.jpeg'),
+            fallbackImagem: placeholderImg('Chica', '422006', 'fef08a'),
+            palavrasChave: ['chica', 'chicken'],
+            modelos: [
+              rawUrl('Hynnyb', 'Chicken Monster.glb')
+            ]
+          },
+          {
+            nome: 'Foxy',
+            subtitulo: 'Pirate Cove',
+            imagem: rawUrl('Arrogante', 'IMG_6765.jpeg'),
+            fallbackImagem: placeholderImg('Foxy', '450a0a', 'fecaca'),
+            palavrasChave: ['foxy'],
+            modelos: [
+              rawUrl('Arrogante', 'Foxy.glb')
+            ]
+          },
+          {
+            nome: 'Springtrap',
+            subtitulo: 'Fazbear\'s Fright',
+            imagem: rawUrl('I', 'IMG_6751.jpeg'),
+            fallbackImagem: placeholderImg('Springtrap', '1a2e05', 'bef264'),
+            palavrasChave: ['springtrap'],
+            modelos: [
+              rawUrl('I', 'Springtrap.glb'),
+              rawUrl('Vhi', 'Springtrap.glb')
+            ]
+          }
+        ]
+      },
+      {
+        id: 'terror',
+        nome: 'Terror',
+        descricao: 'Ícones clássicos dos filmes de terror e slashers',
+        imagem: rawUrl('I', 'IMG_6759.jpeg'),
+        fallbackImagem: placeholderImg('Terror', '18181b', 'e4e4e7'),
+        personagens: [
+          {
+            nome: 'Ghostface',
+            subtitulo: 'Pânico',
+            imagem: rawUrl('I', 'IMG_6756.jpeg'),
+            fallbackImagem: placeholderImg('Ghostface', '18181b', 'f4f4f5'),
+            palavrasChave: ['ghostface'],
+            modelos: [
+              rawUrl('I', 'Ghostface.glb')
+            ]
+          },
+          {
+            nome: 'Jason Voorhees',
+            subtitulo: 'Sexta-Feira 13',
+            imagem: rawUrl('Arrogante', 'IMG_6762.jpeg'),
+            fallbackImagem: placeholderImg('Jason Voorhees', '1c1917', 'e7e5e4'),
+            palavrasChave: ['jason'],
+            modelos: [
+              rawUrl('Arrogante', 'Jason Voorhees.glb')
+            ]
+          },
+          {
+            nome: 'Xenomorph',
+            subtitulo: 'Alien • O Oitavo Passageiro',
+            imagem: rawUrl('Vhi', 'IMG_6882.jpeg'),
+            fundo3d: rawUrl('Vhi', 'IMG_6886.jpeg'),
+            fallbackImagem: placeholderImg('Xenomorph', '090d16', 'e2e8f0'),
+            palavrasChave: ['xenomorph', 'mind flayer'],
+            modelos: [
+              rawUrl('Vhi', 'Xenomorph.glb'),
+              rawUrl('Vhi', 'Mind Flayer.glb')
+            ]
+          }
+        ]
+      }
+    ];
+
+    let categoriaAtual = null;
+    let personagemAtual = null;
+    let indiceModeloAtual = 0;
+
+    let filaUrls = [];
+    let indiceFila = 0;
+    let idSessao = 0;
+    let timerTimeoutTentativa = null;
+
+    function limparTimerTentativa() {
+      if (timerTimeoutTentativa) {
+        clearTimeout(timerTimeoutTentativa);
+        timerTimeoutTentativa = null;
+      }
+    }
+
+    function renderizarCategorias() {
+      const grade = document.getElementById('grade-categorias');
+      const secaoCat = document.getElementById('secao-categorias');
+      const secaoPers = document.getElementById('secao-personagens');
+      const btnVoltar = document.getElementById('btn-voltar');
+      const tituloTopo = document.getElementById('titulo-topo');
+      const subtituloTopo = document.getElementById('subtitulo-topo');
+      const contador = document.getElementById('contador-itens');
+
+      categoriaAtual = null;
+      secaoCat.classList.remove('hidden');
+      secaoPers.classList.add('hidden');
+      btnVoltar.classList.add('hidden');
+      btnVoltar.classList.remove('flex');
+
+      tituloTopo.textContent = 'Galeria 3D';
+      subtituloTopo.textContent = 'Escolha uma categoria para explorar os personagens';
+      contador.textContent = `${CATEGORIAS.length} categorias`;
+
+      grade.innerHTML = CATEGORIAS.map((cat, index) => `
+        <article
+          onclick="abrirCategoria(${index})"
+          class="card-categoria group cursor-pointer rounded-2xl overflow-hidden bg-slate-900/90 border border-slate-800 flex flex-col"
+        >
+          <div class="relative aspect-video w-full overflow-hidden bg-slate-950">
+            <img
+              src="${cat.imagem}"
+              alt="${cat.nome}"
+              loading="lazy"
+              onerror="this.onerror=null; this.src='${cat.fallbackImagem}';"
+              class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/20 to-transparent"></div>
+            <span class="absolute bottom-3 left-3 text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-950/80 border border-slate-700/80 text-sky-300">
+              ${cat.personagens.length} ${cat.personagens.length === 1 ? 'personagem' : 'personagens'}
+            </span>
+          </div>
+
+          <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between">
+            <div>
+              <h2 class="text-lg sm:text-xl font-bold text-white group-hover:text-sky-300 transition">
+                ${cat.nome}
+              </h2>
+              <p class="text-sm text-slate-400 mt-1">
+                ${cat.descricao}
+              </p>
+            </div>
+            <div class="mt-4 text-xs font-bold uppercase tracking-wider text-sky-400 flex items-center gap-1">
+              <span>Ver personagens</span>
+              <span>→</span>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function abrirCategoria(indexCat) {
+      const cat = CATEGORIAS[indexCat];
+      if (!cat) return;
+
+      categoriaAtual = cat;
+
+      const secaoCat = document.getElementById('secao-categorias');
+      const secaoPers = document.getElementById('secao-personagens');
+      const gradePers = document.getElementById('grade-personagens');
+      const btnVoltar = document.getElementById('btn-voltar');
+      const tituloTopo = document.getElementById('titulo-topo');
+      const subtituloTopo = document.getElementById('subtitulo-topo');
+      const contador = document.getElementById('contador-itens');
+
+      secaoCat.classList.add('hidden');
+      secaoPers.classList.remove('hidden');
+      btnVoltar.classList.remove('hidden');
+      btnVoltar.classList.add('flex');
+
+      tituloTopo.textContent = cat.nome;
+      subtituloTopo.textContent = cat.descricao;
+      contador.textContent = `${cat.personagens.length} ${cat.personagens.length === 1 ? 'personagem' : 'personagens'}`;
+
+      gradePers.innerHTML = cat.personagens.map((pers, idxPers) => {
+        const qtdModelos = Array.isArray(pers.modelos) ? pers.modelos.length : 1;
+        return `
+          <article
+            onclick="abrirPersonagem3D(${indexCat}, ${idxPers})"
+            class="card-personagem group cursor-pointer rounded-2xl overflow-hidden bg-slate-900/80 border border-slate-800 flex flex-col"
+          >
+            <div class="relative aspect-video w-full overflow-hidden bg-slate-950">
+              <img
+                src="${pers.imagem}"
+                alt="${pers.nome}"
+                loading="lazy"
+                onerror="this.onerror=null; this.src='${pers.fallbackImagem}';"
+                class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+              />
+              <div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-transparent to-transparent"></div>
+              <span class="absolute top-3 right-3 text-xs font-semibold px-2.5 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-200">
+                ${qtdModelos > 1 ? `${qtdModelos} modelos 3D` : '1 modelo 3D'}
+              </span>
+            </div>
+
+            <div class="p-4 flex-1 flex flex-col justify-between">
+              <div>
+                <h3 class="text-base sm:text-lg font-bold text-white group-hover:text-indigo-300 transition">
+                  ${pers.nome}
+                </h3>
+                <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
+                  ${pers.subtitulo || cat.nome}
+                </p>
+              </div>
+              <div class="mt-4 inline-flex items-center justify-center w-full py-2.5 px-4 rounded-xl bg-sky-600/90 group-hover:bg-sky-500 text-white text-sm font-bold transition">
+                Abrir em 3D
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function voltarParaCategorias() {
+      renderizarCategorias();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    async function listarArquivosRepos() {
+      await Promise.all(
+        REPOS.map(async (repo) => {
+          for (const branch of ['main', 'master']) {
+            try {
+              const resp = await fetch(
+                `https://api.github.com/repos/${GITHUB_USER}/${repo}/git/trees/${branch}?recursive=1`
+              );
+              if (!resp.ok) continue;
+              const data = await resp.json();
+              if (Array.isArray(data.tree)) {
+                arquivosPorRepo[repo] = {
+                  branch,
+                  files: data.tree
+                    .filter((item) => item.type === 'blob' && item.path.toLowerCase().endsWith('.glb'))
+                    .map((item) => item.path)
+                };
+                imagensPorRepo[repo] = {
+                  branch,
+                  files: data.tree
+                    .filter((item) => item.type === 'blob' && /\.(jpe?g|png|webp|gif)$/i.test(item.path))
+                    .map((item) => item.path)
+                };
+                break;
+              }
+            } catch (e) {
+              // Ignora erro ao listar um repositório específico
+            }
+          }
+        })
+      );
+    }
+
+    function expandirVariacoesUrl(url) {
+      if (!url) return [];
+      const variacoes = [url];
+
+      if (url.includes('raw.githubusercontent.com')) {
+        const jsdelivrUrl = url
+          .replace('https://raw.githubusercontent.com/', 'https://cdn.jsdelivr.net/gh/')
+          .replace('/main/', '@main/');
+        variacoes.push(jsdelivrUrl);
+        variacoes.push(`https://corsproxy.io/?${encodeURIComponent(url)}`);
+        variacoes.push(`https://corsproxy.io/?${encodeURIComponent(jsdelivrUrl)}`);
+        variacoes.push(url.replace('/main/', '/master/'));
+      }
+
+      return variacoes;
+    }
+
+    function montarFilaUrls(pers, urlPrincipal) {
+      const urls = [...expandirVariacoesUrl(urlPrincipal)];
+
+      const chaves = pers.palavrasChave || [pers.nome.toLowerCase()];
+      for (const repo of REPOS) {
+        const info = arquivosPorRepo[repo];
+        const lista = Array.isArray(info) ? info : (info && info.files) || [];
+        const branch = (info && info.branch) || 'main';
+        for (const path of lista) {
+          const lower = path.toLowerCase();
+          if (chaves.some((k) => lower.includes(k.toLowerCase()))) {
+            const encoded = path
+              .split('/')
+              .map(encodeURIComponent)
+              .join('/');
+            urls.push(
+              ...expandirVariacoesUrl(
+                `https://raw.githubusercontent.com/${GITHUB_USER}/${repo}/${branch}/${encoded}`
+              )
+            );
+          }
+        }
+      }
+
+      return Array.from(new Set(urls.filter(Boolean)));
+    }
+
+    function atualizarControlesModelo() {
+      const total = personagemAtual && Array.isArray(personagemAtual.modelos)
+        ? personagemAtual.modelos.length
+        : 1;
+      const badge = document.getElementById('badge-modelo');
+      const btnPrev = document.getElementById('btn-modelo-anterior');
+      const btnNext = document.getElementById('btn-proximo-modelo');
+
+      if (badge) {
+        badge.textContent = `Modelo ${indiceModeloAtual + 1}/${total}`;
+      }
+
+      const mostrarSetas = total > 1;
+      if (btnPrev) {
+        btnPrev.classList.toggle('hidden', !mostrarSetas);
+        btnPrev.classList.toggle('flex', mostrarSetas);
+      }
+      if (btnNext) {
+        btnNext.classList.toggle('hidden', !mostrarSetas);
+        btnNext.classList.toggle('flex', mostrarSetas);
+      }
+    }
+
+    function carregarModeloSelecionado() {
+      if (!personagemAtual) return;
+      const modelos = Array.isArray(personagemAtual.modelos) && personagemAtual.modelos.length > 0
+        ? personagemAtual.modelos
+        : [];
+      const urlPrincipal = modelos[indiceModeloAtual] || modelos[0] || '';
+
+      idSessao++;
+      indiceFila = 0;
+      filaUrls = montarFilaUrls(personagemAtual, urlPrincipal);
+      atualizarControlesModelo();
+      tentarProximoUrl(idSessao);
+    }
+
+    function montarFilaFundo(pers) {
+      const lista = [];
+      if (pers.fundo3d) {
+        lista.push(...expandirVariacoesUrl(pers.fundo3d));
+        lista.push(...expandirVariacoesUrl(pers.fundo3d.replace(/\.jpeg$/i, '.jpg')));
+        lista.push(...expandirVariacoesUrl(pers.fundo3d.replace(/\.jpeg$/i, '.png')));
+      }
+      return Array.from(new Set(lista.filter(Boolean)));
+    }
+
+    function abrirPersonagem3D(indexCat, indexPers) {
+      const cat = CATEGORIAS[indexCat];
+      if (!cat) return;
+      const pers = cat.personagens[indexPers];
+      if (!pers) return;
+
+      categoriaAtual = cat;
+      personagemAtual = pers;
+      indiceModeloAtual = 0;
+
+      const tela3d = document.getElementById('tela-3d');
+      const nome3d = document.getElementById('nome-3d');
+      const cat3d = document.getElementById('categoria-3d');
+      const fundo3d = document.getElementById('fundo-3d');
+      const overlayFundo3d = document.getElementById('overlay-fundo-3d');
+
+      if (nome3d) nome3d.textContent = pers.nome;
+      if (cat3d) cat3d.textContent = `${cat.nome} • ${pers.subtitulo || ''}`;
+
+      if (fundo3d && overlayFundo3d) {
+        if (pers.fundo3d) {
+          const urlsFundo = montarFilaFundo(pers);
+          let idxFundo = 0;
+
+          const tentarProximoFundo = () => {
+            if (idxFundo >= urlsFundo.length) {
+              fundo3d.classList.add('hidden');
+              overlayFundo3d.classList.add('hidden');
+              return;
+            }
+            const baseUrl = urlsFundo[idxFundo++];
+            const sep = baseUrl.includes('?') ? '&' : '?';
+            fundo3d.src = `${baseUrl}${sep}t=${Date.now()}`;
+          };
+
+          fundo3d.onerror = tentarProximoFundo;
+          tentarProximoFundo();
+          fundo3d.classList.remove('hidden');
+          overlayFundo3d.classList.remove('hidden');
+        } else {
+          fundo3d.removeAttribute('src');
+          fundo3d.classList.add('hidden');
+          overlayFundo3d.classList.add('hidden');
+        }
+      }
+
+      if (tela3d) {
+        tela3d.classList.remove('hidden');
+      }
+      document.body.style.overflow = 'hidden';
+
+      carregarModeloSelecionado();
+    }
+
+    function alternarModelo(delta) {
+      if (!personagemAtual || !Array.isArray(personagemAtual.modelos) || personagemAtual.modelos.length <= 1) {
+        return;
+      }
+      const total = personagemAtual.modelos.length;
+      indiceModeloAtual = (indiceModeloAtual + delta + total) % total;
+      carregarModeloSelecionado();
+    }
+
+    function tentarProximoUrl(sessao) {
+      if (sessao !== idSessao) return;
+
+      const viewer = document.getElementById('viewer-3d');
+      const carregando = document.getElementById('carregando-3d');
+      const textoPct = document.getElementById('texto-porcentagem');
+
+      if (!viewer) return;
+
+      if (indiceFila >= filaUrls.length) {
+        limparTimerTentativa();
+        if (carregando) carregando.classList.remove('hidden');
+        if (textoPct) {
+          textoPct.textContent = 'Não foi possível carregar este 3D agora.';
+        }
+        return;
+      }
+
+      if (carregando) {
+        carregando.classList.remove('hidden');
+      }
+      if (textoPct) {
+        textoPct.textContent = 'Carregando 3D... 0%';
+      }
+
+      const url = filaUrls[indiceFila++];
+      limparTimerTentativa();
+
+      timerTimeoutTentativa = setTimeout(() => {
+        if (sessao === idSessao) {
+          tentarProximoUrl(sessao);
+        }
+      }, 9000);
+
+      viewer.setAttribute('src', url);
+    }
+
+    function recarregar3D() {
+      try {
+        idSessao++;
+        indiceFila = 0;
+        tentarProximoUrl(idSessao);
+      } catch (e) {
+        // Evita erro ao recarregar
+      }
+    }
+
+    function fechar3D() {
+      idSessao++;
+      limparTimerTentativa();
+      const viewer = document.getElementById('viewer-3d');
+      if (viewer) {
+        viewer.removeAttribute('src');
+      }
+      const fundo3d = document.getElementById('fundo-3d');
+      const overlayFundo3d = document.getElementById('overlay-fundo-3d');
+      if (fundo3d) {
+        fundo3d.removeAttribute('src');
+        fundo3d.classList.add('hidden');
+      }
+      if (overlayFundo3d) {
+        overlayFundo3d.classList.add('hidden');
+      }
+      const tela3d = document.getElementById('tela-3d');
+      if (tela3d) {
+        tela3d.classList.add('hidden');
+      }
+      document.body.style.overflow = '';
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        renderizarCategorias();
+        listarArquivosRepos();
+      } catch (e) {
+        // Garante que a página abra normalmente mesmo sem conexão com a API
+      }
+
+      const viewer = document.getElementById('viewer-3d');
+      const carregando = document.getElementById('carregando-3d');
+      const textoPct = document.getElementById('texto-porcentagem');
+
+      if (!viewer) return;
+
+      viewer.addEventListener('progress', (e) => {
+        const pct = e.detail && typeof e.detail.totalProgress === 'number'
+          ? Math.round(e.detail.totalProgress * 100)
+          : 0;
+        if (pct > 0) {
+          limparTimerTentativa();
+        }
+        if (textoPct) {
+          textoPct.textContent = `Carregando 3D... ${pct}%`;
+        }
+      });
+
+      viewer.addEventListener('load', () => {
+        limparTimerTentativa();
+        if (textoPct) {
+          textoPct.textContent = 'Carregando 3D... 100%';
+        }
+        setTimeout(() => {
+          if (carregando) {
+            carregando.classList.add('hidden');
+          }
+        }, 120);
+      });
+
+      viewer.addEventListener('error', () => {
+        limparTimerTentativa();
+        tentarProximoUrl(idSessao);
+      });
+    });
+  </script>
+</body>
+</html>
