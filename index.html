@@ -71,7 +71,7 @@
       </div>
 
       <div id="contador-itens" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-slate-900 border border-slate-800 text-sky-400 shrink-0">
-        5 categorias
+        4 categorias
       </div>
     </div>
   </header>
@@ -81,6 +81,75 @@
     <!-- Grade de Categorias -->
     <section id="secao-categorias">
       <div id="grade-categorias" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6"></div>
+
+      <!-- Seção Apoie o Criador no final das categorias -->
+      <div id="secao-apoio" class="mt-10 rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900/95 to-emerald-950/30 border border-emerald-500/25 p-5 sm:p-6 shadow-xl">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div class="space-y-1">
+            <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-400 bg-emerald-500/10 border border-emerald-500/25 px-3 py-1 rounded-full">
+              <span>💚</span>
+              <span>Apoie o criador</span>
+            </div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-white pt-1">
+              Curtiu a Galeria 3D? Faça um apoio via Pix!
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-400">
+              Qualquer valor ajuda a manter e trazer novos personagens 3D para o site.
+            </p>
+          </div>
+        </div>
+
+        <!-- Sugestões de valores -->
+        <div class="mt-4 flex flex-wrap items-center gap-2">
+          <span class="text-xs font-semibold text-slate-400 mr-1">Valores sugeridos:</span>
+          <button
+            type="button"
+            onclick="selecionarValorPix('R$ 5,00')"
+            data-valor-pix="R$ 5,00"
+            class="btn-valor-pix px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 hover:bg-emerald-600/30 border border-slate-700 hover:border-emerald-400/50 text-slate-200 transition cursor-pointer"
+          >
+            R$ 5,00
+          </button>
+          <button
+            type="button"
+            onclick="selecionarValorPix('R$ 10,00')"
+            data-valor-pix="R$ 10,00"
+            class="btn-valor-pix px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 hover:bg-emerald-600/30 border border-slate-700 hover:border-emerald-400/50 text-slate-200 transition cursor-pointer"
+          >
+            R$ 10,00
+          </button>
+          <button
+            type="button"
+            onclick="selecionarValorPix('R$ 20,00')"
+            data-valor-pix="R$ 20,00"
+            class="btn-valor-pix px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 hover:bg-emerald-600/30 border border-slate-700 hover:border-emerald-400/50 text-slate-200 transition cursor-pointer"
+          >
+            R$ 20,00
+          </button>
+          <span id="valor-pix-selecionado" class="text-xs font-semibold text-emerald-300 ml-1"></span>
+        </div>
+
+        <!-- Caixa com a chave Pix aleatória e botão copiar -->
+        <div class="mt-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 bg-slate-950/80 border border-slate-800 rounded-xl p-3">
+          <div class="flex-1 min-w-0">
+            <span class="block text-[11px] uppercase tracking-wider font-semibold text-slate-400">
+              Chave Pix (Aleatória)
+            </span>
+            <code id="chave-pix-texto" class="block text-xs sm:text-sm font-mono text-emerald-300 truncate mt-0.5 select-all">
+              834c4903-2e9e-4ac6-9ae8-41c286911075
+            </code>
+          </div>
+
+          <button
+            id="btn-copiar-pix"
+            type="button"
+            onclick="copiarChavePix()"
+            class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-xs sm:text-sm font-bold transition cursor-pointer shrink-0"
+          >
+            Copiar Pix
+          </button>
+        </div>
+      </div>
     </section>
 
     <!-- Grade de Personagens da Categoria Selecionada -->
@@ -185,8 +254,11 @@
   <script>
     const GITHUB_USER = 'pedroguilhermegames1-hub';
 
+    // Chave Pix aleatória configurada para o botão "Copiar Pix"
+    const CHAVE_PIX_ALEATORIA = '834c4903-2e9e-4ac6-9ae8-41c286911075';
+
     // Repositórios conhecidos onde os arquivos .glb e imagens estão armazenados
-    const REPOS = ['Mo', 'Hynnyb', 'Modelo-3s', 'I', 'Ym', 'modelos-3d', 'modelo-3D', 'Y', 'O', 'Arrogante', 'Ndnsn', 'Vhi'];
+    const REPOS = ['Mo', 'Hynnyb', 'Modelo-3s', 'I', 'Ym', 'modelos-3d', 'modelo-3D', 'Y', 'O', 'Arrogante', 'Ndnsn', 'Vhi', 'Iddkk'];
 
     // Dicionário preenchido dinamicamente via API do GitHub (com fallback para main/master)
     const arquivosPorRepo = {};
@@ -338,7 +410,8 @@
             palavrasChave: ['freddy', 'bear'],
             modelos: [
               rawUrl('Ym', 'FNAF Black Bear.glb'),
-              rawUrl('Hynnyb', 'Multi-headed bear.glb')
+              rawUrl('Hynnyb', 'Multi-headed bear.glb'),
+              rawUrl('Iddkk', 'Freddy Fazbear.glb')
             ]
           },
           {
@@ -349,7 +422,8 @@
             palavrasChave: ['bonnie', 'withered bonnie'],
             modelos: [
               rawUrl('Hynnyb', 'Withered Bonnie.glb'),
-              rawUrl('Hynnyb', 'Bonnie.glb')
+              rawUrl('Hynnyb', 'Bonnie.glb'),
+              rawUrl('Iddkk', 'Bonnie.glb')
             ]
           },
           {
@@ -359,7 +433,8 @@
             fallbackImagem: placeholderImg('Chica', '422006', 'fef08a'),
             palavrasChave: ['chica', 'chicken'],
             modelos: [
-              rawUrl('Hynnyb', 'Chicken Monster.glb')
+              rawUrl('Hynnyb', 'Chicken Monster.glb'),
+              rawUrl('Iddkk', 'Chica with Cupcake.glb')
             ]
           },
           {
@@ -369,7 +444,8 @@
             fallbackImagem: placeholderImg('Foxy', '450a0a', 'fecaca'),
             palavrasChave: ['foxy'],
             modelos: [
-              rawUrl('Arrogante', 'Foxy.glb')
+              rawUrl('Arrogante', 'Foxy.glb'),
+              rawUrl('Iddkk', 'Foxy the Pirate Fox.glb')
             ]
           },
           {
@@ -436,6 +512,54 @@
     let indiceFila = 0;
     let idSessao = 0;
     let timerTimeoutTentativa = null;
+
+    function inicializarAreaPix() {
+      const textoPix = document.getElementById('chave-pix-texto');
+      if (textoPix) {
+        textoPix.textContent = CHAVE_PIX_ALEATORIA;
+      }
+    }
+
+    function selecionarValorPix(valor) {
+      const label = document.getElementById('valor-pix-selecionado');
+      if (label) {
+        label.textContent = `Valor escolhido: ${valor}`;
+      }
+      document.querySelectorAll('.btn-valor-pix').forEach((btn) => {
+        const ativo = btn.getAttribute('data-valor-pix') === valor;
+        btn.classList.toggle('bg-emerald-600/30', ativo);
+        btn.classList.toggle('border-emerald-400', ativo);
+        btn.classList.toggle('text-emerald-200', ativo);
+      });
+    }
+
+    async function copiarChavePix() {
+      const btn = document.getElementById('btn-copiar-pix');
+      const chave = CHAVE_PIX_ALEATORIA;
+
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(chave);
+        } else {
+          const tempInput = document.createElement('input');
+          tempInput.value = chave;
+          document.body.appendChild(tempInput);
+          tempInput.select();
+          document.execCommand('copy');
+          document.body.removeChild(tempInput);
+        }
+
+        if (btn) {
+          const textoOriginal = btn.textContent;
+          btn.textContent = 'Pix copiado! ✓';
+          setTimeout(() => {
+            btn.textContent = textoOriginal;
+          }, 2000);
+        }
+      } catch (e) {
+        // Ignora erro caso o navegador bloqueie cópia automática
+      }
+    }
 
     function limparTimerTentativa() {
       if (timerTimeoutTentativa) {
@@ -828,6 +952,7 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       try {
+        inicializarAreaPix();
         renderizarCategorias();
         listarArquivosRepos();
       } catch (e) {
