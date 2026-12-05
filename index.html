@@ -221,6 +221,18 @@
         >
           <span id="icone-like-3d">🤍</span>
           <span id="texto-like-3d">Curtir</span>
+          <span id="contagem-like-3d" class="px-1.5 py-0.5 rounded-md bg-slate-950/70 text-[11px] font-extrabold text-rose-300">0</span>
+        </button>
+        <button
+          id="btn-comentarios-3d"
+          type="button"
+          onclick="alternarPainelComentarios()"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 active:scale-95 text-xs sm:text-sm font-bold text-slate-200 transition cursor-pointer"
+          aria-label="Abrir comentários do modelo 3D"
+        >
+          <span>💬</span>
+          <span class="hidden sm:inline">Comentários</span>
+          <span id="contagem-comentarios-3d" class="px-1.5 py-0.5 rounded-md bg-slate-950/70 text-[11px] font-extrabold text-sky-300">0</span>
         </button>
         <button
           type="button"
@@ -291,6 +303,60 @@
       >
         ›
       </button>
+
+      <!-- Gaveta lateral de comentários do modelo 3D -->
+      <aside
+        id="painel-comentarios-3d"
+        class="hidden absolute inset-y-0 right-0 z-30 w-full sm:w-96 max-w-full bg-slate-950/95 backdrop-blur-md border-l border-slate-800 flex flex-col justify-between shadow-2xl"
+      >
+        <div class="p-4 border-b border-slate-800 flex items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-extrabold text-white flex items-center gap-1.5">
+              <span>💬</span>
+              <span>Comentários do Modelo</span>
+            </h3>
+            <p id="subtitulo-comentarios-3d" class="text-[11px] text-slate-400 mt-0.5 truncate">
+              Deixe sua opinião sobre este 3D
+            </p>
+          </div>
+          <button
+            type="button"
+            onclick="fecharPainelComentarios()"
+            class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 transition cursor-pointer"
+          >
+            ✕
+          </button>
+        </div>
+
+        <div id="lista-comentarios-3d" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+
+        <form id="form-comentario-3d" onsubmit="enviarComentario3D(event)" class="p-3.5 border-t border-slate-800 bg-slate-900/80 space-y-2.5">
+          <input
+            id="input-autor-comentario"
+            type="text"
+            maxlength="30"
+            placeholder="Seu nome ou apelido (opcional)"
+            class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 focus:border-sky-500 focus:outline-none text-xs text-white placeholder-slate-500"
+          />
+          <div class="flex items-end gap-2">
+            <textarea
+              id="input-texto-comentario"
+              rows="2"
+              maxlength="280"
+              required
+              placeholder="Escreva um comentário..."
+              class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 focus:border-sky-500 focus:outline-none text-xs text-white placeholder-slate-500 resize-none"
+            ></textarea>
+            <button
+              type="submit"
+              class="px-3.5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 active:scale-95 text-xs font-bold text-white transition cursor-pointer shrink-0"
+            >
+              Enviar
+            </button>
+          </div>
+          <p id="erro-comentario-3d" class="hidden text-[11px] font-semibold text-rose-400"></p>
+        </form>
+      </aside>
     </div>
 
     <!-- Rodapé de ajuda -->
@@ -307,6 +373,9 @@
 
     // Chave do localStorage para salvar os likes nos modelos 3D
     const STORAGE_LIKES_KEY = 'galeria3d_likes_modelos_v1';
+
+    // Chave do localStorage para salvar os comentários nos modelos 3D
+    const STORAGE_COMENTARIOS_KEY = 'galeria3d_comentarios_modelos_v1';
 
     function rawUrl(repo, arquivo, branch = 'main') {
       const encoded = arquivo
@@ -686,6 +755,8 @@
     ];
 
     let likesMap = carregarLikes();
+    let comentariosMap = carregarComentarios();
+    let painelComentariosAberto = false;
     let modoFavoritos = false;
     let categoriaAtual = null;
     let personagemAtual = null;
@@ -717,6 +788,23 @@
     const btnLike3dEl = document.getElementById('btn-like-3d');
     const iconeLike3dEl = document.getElementById('icone-like-3d');
     const textoLike3dEl = document.getElementById('texto-like-3d');
+    const contagemLike3dEl = document.getElementById('contagem-like-3d');
+    const contagemComentarios3dEl = document.getElementById('contagem-comentarios-3d');
+    const painelComentarios3dEl = document.getElementById('painel-comentarios-3d');
+    const subtituloComentarios3dEl = document.getElementById('subtitulo-comentarios-3d');
+    const listaComentarios3dEl = document.getElementById('lista-comentarios-3d');
+    const inputAutorComentarioEl = document.getElementById('input-autor-comentario');
+    const inputTextoComentarioEl = document.getElementById('input-texto-comentario');
+    const erroComentario3dEl = document.getElementById('erro-comentario-3d');
+
+    // Gera uma contagem pública base consistente por modelo 3D e soma os likes do usuário
+    function obterLikesPublicosBase(urlModelo) {
+      return 0;
+    }
+
+    function obterTotalLikesModelo(urlModelo) {
+      return obterLikesPublicosBase(urlModelo) + (isModeloCurtido(urlModelo) ? 1 : 0);
+    }
 
     function carregarLikes() {
       try {
@@ -739,9 +827,14 @@
       return Boolean(likesMap[urlModelo]);
     }
 
-    function contarLikesPersonagem(personagem) {
+    function contarLikesUsuarioPersonagem(personagem) {
       if (!Array.isArray(personagem.modelos)) return 0;
       return personagem.modelos.reduce((acc, url) => acc + (isModeloCurtido(url) ? 1 : 0), 0);
+    }
+
+    function contarLikesPersonagem(personagem) {
+      if (!Array.isArray(personagem.modelos)) return 0;
+      return personagem.modelos.reduce((acc, url) => acc + obterTotalLikesModelo(url), 0);
     }
 
     function contarLikesCategoria(categoria) {
@@ -758,6 +851,159 @@
       }
     }
 
+    function carregarComentarios() {
+      try {
+        const salvo = localStorage.getItem(STORAGE_COMENTARIOS_KEY);
+        return salvo ? JSON.parse(salvo) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function salvarComentarios() {
+      try {
+        localStorage.setItem(STORAGE_COMENTARIOS_KEY, JSON.stringify(comentariosMap));
+      } catch (e) {
+        // Ignora erro caso armazenamento esteja bloqueado
+      }
+    }
+
+    function obterComentariosModelo(urlModelo) {
+      if (!urlModelo || !Array.isArray(comentariosMap[urlModelo])) return [];
+      return comentariosMap[urlModelo];
+    }
+
+    function escaparHtml(texto) {
+      return String(texto)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatarDataComentario(timestamp) {
+      try {
+        return new Date(timestamp).toLocaleString('pt-BR', {
+          day: '2-digit',
+          month: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function atualizarContadorComentarios3D() {
+      if (!contagemComentarios3dEl) return;
+      const urlAtual = modelosAtuais[indiceModeloAtual];
+      const lista = obterComentariosModelo(urlAtual);
+      contagemComentarios3dEl.textContent = lista.length;
+    }
+
+    function renderizarComentarios3D() {
+      if (!listaComentarios3dEl) return;
+      const urlAtual = modelosAtuais[indiceModeloAtual];
+      const lista = obterComentariosModelo(urlAtual);
+      atualizarContadorComentarios3D();
+
+      if (subtituloComentarios3dEl) {
+        subtituloComentarios3dEl.textContent = `${personagemAtual ? personagemAtual.nome : 'Modelo'} • Modelo ${indiceModeloAtual + 1}/${Math.max(1, modelosAtuais.length)}`;
+      }
+
+      if (!lista.length) {
+        listaComentarios3dEl.innerHTML = `
+          <div class="rounded-xl bg-slate-900/70 border border-slate-800/80 p-5 text-center my-4">
+            <p class="text-xs font-bold text-slate-300">Nenhum comentário ainda</p>
+            <p class="text-[11px] text-slate-400 mt-1">Seja o primeiro a comentar sobre este modelo 3D!</p>
+          </div>
+        `;
+        return;
+      }
+
+      listaComentarios3dEl.innerHTML = lista
+        .slice()
+        .reverse()
+        .map((item) => `
+          <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-3 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-sky-300 truncate">${escaparHtml(item.autor || 'Visitante')}</span>
+              <span class="text-[10px] text-slate-500 shrink-0">${escaparHtml(formatarDataComentario(item.criadoEm))}</span>
+            </div>
+            <p class="text-xs text-slate-200 whitespace-pre-line break-words leading-relaxed">${escaparHtml(item.texto)}</p>
+          </div>
+        `)
+        .join('');
+    }
+
+    function alternarPainelComentarios() {
+      if (!painelComentarios3dEl) return;
+      painelComentariosAberto = !painelComentariosAberto;
+      if (painelComentariosAberto) {
+        painelComentarios3dEl.classList.remove('hidden');
+        renderizarComentarios3D();
+        setTimeout(() => {
+          if (inputTextoComentarioEl) inputTextoComentarioEl.focus();
+        }, 80);
+      } else {
+        painelComentarios3dEl.classList.add('hidden');
+      }
+    }
+
+    function fecharPainelComentarios() {
+      painelComentariosAberto = false;
+      if (painelComentarios3dEl) {
+        painelComentarios3dEl.classList.add('hidden');
+      }
+    }
+
+    function enviarComentario3D(event) {
+      event.preventDefault();
+      if (!modelosAtuais.length) return;
+
+      const urlAtual = modelosAtuais[indiceModeloAtual];
+      const autorLimpo = (inputAutorComentarioEl ? inputAutorComentarioEl.value : '').trim() || 'Visitante';
+      const textoLimpo = (inputTextoComentarioEl ? inputTextoComentarioEl.value : '').trim();
+
+      if (!textoLimpo) {
+        if (erroComentario3dEl) {
+          erroComentario3dEl.textContent = 'Digite uma mensagem antes de enviar.';
+          erroComentario3dEl.classList.remove('hidden');
+        }
+        return;
+      }
+
+      if (erroComentario3dEl) {
+        erroComentario3dEl.classList.add('hidden');
+        erroComentario3dEl.textContent = '';
+      }
+
+      try {
+        if (!Array.isArray(comentariosMap[urlAtual])) {
+          comentariosMap[urlAtual] = [];
+        }
+        comentariosMap[urlAtual].push({
+          id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          autor: autorLimpo,
+          texto: textoLimpo,
+          criadoEm: Date.now()
+        });
+        salvarComentarios();
+      } catch (e) {
+        if (erroComentario3dEl) {
+          erroComentario3dEl.textContent = 'Não foi possível salvar o comentário agora.';
+          erroComentario3dEl.classList.remove('hidden');
+        }
+        return;
+      }
+
+      if (inputTextoComentarioEl) {
+        inputTextoComentarioEl.value = '';
+      }
+      renderizarComentarios3D();
+    }
+
     function alternarLikeCard(event, categoriaId, nomePersonagem) {
       event.stopPropagation();
       const cat = CATEGORIAS.find((c) => c.id === categoriaId);
@@ -765,8 +1011,8 @@
       const personagem = cat.personagens.find((p) => p.nome === nomePersonagem);
       if (!personagem || !personagem.modelos || !personagem.modelos.length) return;
 
-      const likesAtuais = contarLikesPersonagem(personagem);
-      if (likesAtuais > 0) {
+      const likesUsuario = contarLikesUsuarioPersonagem(personagem);
+      if (likesUsuario > 0) {
         // Descurte todos os modelos curtidos deste personagem ao tocar no coração cheio do card
         personagem.modelos.forEach((url) => {
           delete likesMap[url];
@@ -812,6 +1058,11 @@
       if (!modelosAtuais.length || !btnLike3dEl) return;
       const urlAtual = modelosAtuais[indiceModeloAtual];
       const curtido = isModeloCurtido(urlAtual);
+      const totalModelo = obterTotalLikesModelo(urlAtual);
+
+      if (contagemLike3dEl) {
+        contagemLike3dEl.textContent = totalModelo;
+      }
 
       if (curtido) {
         iconeLike3dEl.textContent = '❤️';
@@ -873,6 +1124,7 @@
       gradeCategoriasEl.innerHTML = '';
       CATEGORIAS.forEach((cat) => {
         const likesCat = contarLikesCategoria(cat);
+        const usuarioCurtiuCat = cat.personagens.some((p) => contarLikesUsuarioPersonagem(p) > 0);
         const card = document.createElement('button');
         card.type = 'button';
         card.onclick = () => abrirCategoria(cat.id);
@@ -887,11 +1139,14 @@
               class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
             />
             <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/25 to-transparent"></div>
-            ${likesCat > 0 ? `
-              <span class="absolute top-3 left-3 text-xs font-bold px-2.5 py-1 rounded-full bg-rose-950/85 border border-rose-500/40 text-rose-200 backdrop-blur-xs">
-                ❤️ ${likesCat}
-              </span>
-            ` : ''}
+            <span class="absolute top-3 left-3 inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full ${
+              usuarioCurtiuCat
+                ? 'bg-rose-600/90 border border-rose-400/60 text-white'
+                : 'bg-slate-950/85 border border-rose-500/35 text-rose-200'
+            } backdrop-blur-xs">
+              <span>❤️</span>
+              <span>${likesCat} ${likesCat === 1 ? 'like' : 'likes'}</span>
+            </span>
             <span class="absolute top-3 right-3 text-xs font-bold px-2.5 py-1 rounded-full bg-slate-950/80 border border-slate-700/80 text-sky-300 backdrop-blur-xs">
               ${cat.personagens.length} ${cat.personagens.length === 1 ? 'personagem' : 'personagens'}
             </span>
@@ -901,9 +1156,12 @@
               <h2 class="text-lg font-extrabold text-white group-hover:text-sky-300 transition">${cat.nome}</h2>
               <p class="text-xs sm:text-sm text-slate-400 mt-1">${cat.descricao}</p>
             </div>
-            <div class="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-sky-400">
-              <span>Explorar categoria</span>
-              <span class="group-hover:translate-x-1 transition">→</span>
+            <div class="mt-4 flex items-center justify-between gap-2 text-xs font-bold">
+              <span class="inline-flex items-center gap-1.5 text-sky-400">
+                <span>Explorar categoria</span>
+                <span class="group-hover:translate-x-1 transition">→</span>
+              </span>
+              <span class="text-rose-300/90">❤️ ${likesCat}</span>
             </div>
           </div>
         `;
@@ -939,7 +1197,7 @@
       const curtidos = [];
       CATEGORIAS.forEach((cat) => {
         cat.personagens.forEach((p) => {
-          if (contarLikesPersonagem(p) > 0) {
+          if (contarLikesUsuarioPersonagem(p) > 0) {
             curtidos.push({ ...p, _categoriaId: cat.id, _categoriaNome: cat.nome });
           }
         });
@@ -988,7 +1246,7 @@
         const catId = personagem._categoriaId || categoriaIdPadrao;
         const totalModelos = Array.isArray(personagem.modelos) ? personagem.modelos.length : 0;
         const likesPersonagem = contarLikesPersonagem(personagem);
-        const estaCurtido = likesPersonagem > 0;
+        const estaCurtido = contarLikesUsuarioPersonagem(personagem) > 0;
 
         const card = document.createElement('div');
         card.role = 'button';
@@ -1017,15 +1275,15 @@
             <button
               type="button"
               onclick="alternarLikeCard(event, '${catId}', '${nomeEscapado}')"
-              class="absolute top-3 left-3 z-10 inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full ${
+              class="absolute top-3 left-3 z-10 inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-full ${
                 estaCurtido
                   ? 'bg-rose-600/90 border border-rose-400/60 text-white'
-                  : 'bg-slate-950/80 hover:bg-slate-900 border border-slate-700/80 text-slate-200'
+                  : 'bg-slate-950/85 hover:bg-slate-900 border border-rose-500/35 text-rose-200'
               } backdrop-blur-xs active:scale-90 transition cursor-pointer"
               aria-label="${estaCurtido ? 'Descurtir' : 'Curtir'} ${personagem.nome}"
             >
               <span>${estaCurtido ? '❤️' : '🤍'}</span>
-              ${likesPersonagem > 0 ? `<span>${likesPersonagem}</span>` : ''}
+              <span>${likesPersonagem}</span>
             </button>
 
             <span class="absolute top-3 right-3 text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-950/85 border border-indigo-500/40 text-indigo-200 backdrop-blur-xs">
@@ -1037,9 +1295,12 @@
               <h3 class="text-lg font-extrabold text-white group-hover:text-indigo-300 transition">${personagem.nome}</h3>
               <p class="text-xs sm:text-sm text-slate-400 mt-1">${personagem.subtitulo || personagem._categoriaNome || ''}</p>
             </div>
-            <div class="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-indigo-400">
-              <span>Visualizar em 3D</span>
-              <span class="group-hover:translate-x-1 transition">→</span>
+            <div class="mt-4 flex items-center justify-between gap-2 text-xs font-bold">
+              <span class="inline-flex items-center gap-1.5 text-indigo-400">
+                <span>Visualizar em 3D</span>
+                <span class="group-hover:translate-x-1 transition">→</span>
+              </span>
+              <span class="text-rose-300/90">❤️ ${likesPersonagem} ${likesPersonagem === 1 ? 'like' : 'likes'}</span>
             </div>
           </div>
         `;
@@ -1070,6 +1331,10 @@
 
       atualizarSetasModelos();
       atualizarBotaoLike3D(false);
+      atualizarContadorComentarios3D();
+      if (painelComentariosAberto) {
+        renderizarComentarios3D();
+      }
       carregarModeloAtual();
     }
 
@@ -1093,6 +1358,10 @@
       const urlModelo = modelosAtuais[indiceModeloAtual];
       badgeModeloEl.textContent = `Modelo ${indiceModeloAtual + 1}/${modelosAtuais.length}`;
       atualizarBotaoLike3D(false);
+      atualizarContadorComentarios3D();
+      if (painelComentariosAberto) {
+        renderizarComentarios3D();
+      }
 
       textoPorcentagemEl.textContent = 'Carregando 3D... 0%';
       carregando3dEl.classList.remove('hidden');
@@ -1121,6 +1390,7 @@
     }
 
     function fechar3D() {
+      fecharPainelComentarios();
       tela3dEl.classList.add('hidden');
       viewer3dEl.removeAttribute('src');
       carregando3dEl.classList.add('hidden');
@@ -1147,9 +1417,16 @@
 
     document.addEventListener('keydown', (e) => {
       if (tela3dEl.classList.contains('hidden')) return;
-      if (e.key === 'Escape') fechar3D();
-      if (e.key === 'ArrowLeft') alternarModelo(-1);
-      if (e.key === 'ArrowRight') alternarModelo(1);
+      const digitandoCampo = ['INPUT', 'TEXTAREA'].includes(document.activeElement && document.activeElement.tagName);
+      if (e.key === 'Escape') {
+        if (painelComentariosAberto) {
+          fecharPainelComentarios();
+        } else {
+          fechar3D();
+        }
+      }
+      if (!digitandoCampo && e.key === 'ArrowLeft') alternarModelo(-1);
+      if (!digitandoCampo && e.key === 'ArrowRight') alternarModelo(1);
     });
 
     atualizarContadorLikesTopo();
