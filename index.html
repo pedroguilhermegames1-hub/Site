@@ -6,12 +6,9 @@
   <title>Galeria 3D</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
-  <script data-goatcounter="https://galeria3d-pedro.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-
     body {
-      font-family: 'Inter', sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background-color: #090d16;
       color: #f8fafc;
       overflow-x: hidden;
@@ -510,6 +507,28 @@
               rawUrl('Bubuib', 'Springtrap.glb'),
               rawUrl('Vhi', 'Springtrap.glb'),
               rawUrl('Ym', 'Withered Freddy Fazbear.glb')
+            ]
+          },
+          {
+            nome: 'Burntrap',
+            subtitulo: 'Security Breach • Pizzaplex',
+            imagem: rawUrl('Bubuib', 'IMG_6997.jpeg'),
+            fundo3d: rawUrl('Bubuib', 'IMG_6998.jpeg'),
+            fallbackImagem: placeholderImg('Burntrap', '2e1065', 'e9d5ff'),
+            palavrasChave: ['burntrap', 'afton', 'springtrap'],
+            modelos: [
+              rawUrl('Bubuib', 'Springtrap (1).glb')
+            ]
+          },
+          {
+            nome: 'Golden Freddy',
+            subtitulo: 'Freddy Fazbear\'s Pizza',
+            imagem: rawUrl('Bubuib', 'IMG_6999.jpeg'),
+            fundo3d: rawUrl('Bubuib', 'IMG_7001.jpeg'),
+            fallbackImagem: placeholderImg('Golden Freddy', '422006', 'fef08a'),
+            palavrasChave: ['golden freddy', 'yellow bear', 'golden'],
+            modelos: [
+              rawUrl('Bubuib', 'Yellow Bear Animatronic.glb')
             ]
           }
         ]
