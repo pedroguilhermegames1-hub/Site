@@ -34,6 +34,17 @@
       background-color: rgba(30, 41, 59, 0.95);
     }
 
+    @keyframes heartPop {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.35); }
+      65% { transform: scale(0.9); }
+      100% { transform: scale(1); }
+    }
+
+    .animar-like {
+      animation: heartPop 0.35s ease;
+    }
+
     model-viewer {
       width: 100%;
       height: 100%;
@@ -47,12 +58,12 @@
 
   <!-- Cabeçalho principal -->
   <header class="sticky top-0 z-30 backdrop-blur-md bg-slate-950/85 border-b border-slate-800/80">
-    <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3 min-w-0">
+    <div class="max-w-6xl mx-auto px-4 py-3.5 sm:py-4 flex items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
         <button
           id="btn-voltar"
           onclick="voltarParaCategorias()"
-          class="hidden items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-sm font-semibold text-slate-100 transition cursor-pointer shrink-0"
+          class="hidden items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-xs sm:text-sm font-semibold text-slate-100 transition cursor-pointer shrink-0"
           aria-label="Voltar para categorias"
         >
           <span>←</span>
@@ -68,8 +79,21 @@
         </div>
       </div>
 
-      <div id="contador-itens" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-slate-900 border border-slate-800 text-sky-400 shrink-0">
-        4 categorias
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          id="btn-favoritos"
+          type="button"
+          onclick="abrirFavoritos()"
+          class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-rose-300 transition active:scale-95 cursor-pointer"
+          title="Ver modelos 3D curtidos"
+        >
+          <span>❤️</span>
+          <span id="contador-likes-topo">0</span>
+        </button>
+
+        <div id="contador-itens" class="hidden sm:block text-xs font-semibold px-3 py-1.5 rounded-full bg-slate-900 border border-slate-800 text-sky-400 shrink-0">
+          4 categorias
+        </div>
       </div>
     </div>
   </header>
@@ -150,8 +174,22 @@
       </div>
     </section>
 
-    <!-- Grade de Personagens da Categoria Selecionada -->
+    <!-- Grade de Personagens da Categoria Selecionada ou Favoritos -->
     <section id="secao-personagens" class="hidden">
+      <div id="aviso-favoritos-vazio" class="hidden rounded-2xl bg-slate-900/80 border border-slate-800 p-8 text-center max-w-md mx-auto my-6">
+        <div class="text-4xl mb-3">🤍</div>
+        <h3 class="text-lg font-extrabold text-white">Nenhum 3D curtido ainda</h3>
+        <p class="text-xs sm:text-sm text-slate-400 mt-1.5">
+          Toque no coração nos cards ou dentro do visualizador 3D para salvar seus modelos favoritos aqui!
+        </p>
+        <button
+          type="button"
+          onclick="voltarParaCategorias()"
+          class="mt-5 px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-xs sm:text-sm font-bold text-white transition cursor-pointer"
+        >
+          Explorar Categorias
+        </button>
+      </div>
       <div id="grade-personagens" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6"></div>
     </section>
   </main>
@@ -162,8 +200,8 @@
     class="hidden fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-md flex flex-col justify-between p-3 sm:p-6"
   >
     <!-- Topo do visualizador 3D -->
-    <div class="max-w-5xl w-full mx-auto flex items-center justify-between gap-3 bg-slate-900/90 border border-slate-800 rounded-2xl px-4 py-3">
-      <div class="min-w-0">
+    <div class="max-w-5xl w-full mx-auto flex flex-wrap items-center justify-between gap-2.5 bg-slate-900/90 border border-slate-800 rounded-2xl px-3.5 sm:px-4 py-3">
+      <div class="min-w-0 flex-1">
         <div class="flex items-center gap-2">
           <h2 id="nome-3d" class="text-base sm:text-xl font-bold text-white truncate">Personagem</h2>
           <span id="badge-modelo" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30 shrink-0">
@@ -175,12 +213,24 @@
 
       <div class="flex items-center gap-2 shrink-0">
         <button
+          id="btn-like-3d"
+          type="button"
+          onclick="curtirModeloAtual3D()"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 active:scale-95 text-xs sm:text-sm font-bold text-slate-200 transition cursor-pointer"
+          aria-label="Curtir este modelo 3D"
+        >
+          <span id="icone-like-3d">🤍</span>
+          <span id="texto-like-3d">Curtir</span>
+        </button>
+        <button
+          type="button"
           onclick="recarregar3D()"
           class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-xs sm:text-sm font-semibold text-slate-200 transition cursor-pointer"
         >
           Recarregar
         </button>
         <button
+          type="button"
           onclick="fechar3D()"
           class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 active:scale-95 text-xs sm:text-sm font-bold text-white transition cursor-pointer"
         >
@@ -255,12 +305,8 @@
     // Chave Pix aleatória configurada para o botão "Copiar Pix"
     const CHAVE_PIX_ALEATORIA = '834c4903-2e9e-4ac6-9ae8-41c286911075';
 
-    // Repositórios conhecidos onde os arquivos .glb e imagens estão armazenados
-    const REPOS = ['Mo', 'Hynnyb', 'Modelo-3s', 'I', 'Ym', 'modelos-3d', 'modelo-3D', 'Y', 'O', 'Arrogante', 'Ndnsn', 'Vhi', 'Iddkk', 'Znznxnb', 'Jnnini', 'Bubuib', 'Gggg'];
-
-    // Dicionário preenchido dinamicamente via API do GitHub (com fallback para main/master)
-    const arquivosPorRepo = {};
-    const imagensPorRepo = {};
+    // Chave do localStorage para salvar os likes nos modelos 3D
+    const STORAGE_LIKES_KEY = 'galeria3d_likes_modelos_v1';
 
     function rawUrl(repo, arquivo, branch = 'main') {
       const encoded = arquivo
@@ -274,7 +320,7 @@
       return `https://placehold.co/600x400/${corFundo}/${corTexto}?text=${encodeURIComponent(texto)}`;
     }
 
-    // Categorias únicas e personagens configurados conforme solicitado
+    // Categorias únicas e personagens configurados
     const CATEGORIAS = [
       {
         id: 'poppy-playtime',
@@ -452,6 +498,17 @@
               rawUrl('Bubuib', 'Groot.glb'),
               rawUrl('Bubuib', 'Baby Groot.glb')
             ]
+          },
+          {
+            nome: 'Cavaleiro da Lua',
+            subtitulo: 'Punho de Khonshu • Marvel',
+            imagem: rawUrl('Bubuib', 'IMG_7025.jpeg'),
+            fundo3d: rawUrl('Bubuib', 'IMG_7026.jpeg'),
+            fallbackImagem: placeholderImg('Cavaleiro da Lua', '1e293b', 'f8fafc'),
+            palavrasChave: ['moon knight', 'cavaleiro da lua', 'khonshu'],
+            modelos: [
+              rawUrl('Bubuib', 'Moon Knight Statue.glb')
+            ]
           }
         ]
       },
@@ -628,6 +685,8 @@
       }
     ];
 
+    let likesMap = carregarLikes();
+    let modoFavoritos = false;
     let categoriaAtual = null;
     let personagemAtual = null;
     let modelosAtuais = [];
@@ -637,10 +696,12 @@
     const gradePersonagensEl = document.getElementById('grade-personagens');
     const secaoCategoriasEl = document.getElementById('secao-categorias');
     const secaoPersonagensEl = document.getElementById('secao-personagens');
+    const avisoFavoritosVazioEl = document.getElementById('aviso-favoritos-vazio');
     const btnVoltarEl = document.getElementById('btn-voltar');
     const tituloTopoEl = document.getElementById('titulo-topo');
     const subtituloTopoEl = document.getElementById('subtitulo-topo');
     const contadorItensEl = document.getElementById('contador-itens');
+    const contadorLikesTopoEl = document.getElementById('contador-likes-topo');
 
     const tela3dEl = document.getElementById('tela-3d');
     const viewer3dEl = document.getElementById('viewer-3d');
@@ -653,6 +714,121 @@
     const textoPorcentagemEl = document.getElementById('texto-porcentagem');
     const btnAnteriorEl = document.getElementById('btn-modelo-anterior');
     const btnProximoEl = document.getElementById('btn-proximo-modelo');
+    const btnLike3dEl = document.getElementById('btn-like-3d');
+    const iconeLike3dEl = document.getElementById('icone-like-3d');
+    const textoLike3dEl = document.getElementById('texto-like-3d');
+
+    function carregarLikes() {
+      try {
+        const salvo = localStorage.getItem(STORAGE_LIKES_KEY);
+        return salvo ? JSON.parse(salvo) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function salvarLikes() {
+      try {
+        localStorage.setItem(STORAGE_LIKES_KEY, JSON.stringify(likesMap));
+      } catch (e) {
+        // Ignora erro caso armazenamento esteja bloqueado
+      }
+    }
+
+    function isModeloCurtido(urlModelo) {
+      return Boolean(likesMap[urlModelo]);
+    }
+
+    function contarLikesPersonagem(personagem) {
+      if (!Array.isArray(personagem.modelos)) return 0;
+      return personagem.modelos.reduce((acc, url) => acc + (isModeloCurtido(url) ? 1 : 0), 0);
+    }
+
+    function contarLikesCategoria(categoria) {
+      return categoria.personagens.reduce((acc, p) => acc + contarLikesPersonagem(p), 0);
+    }
+
+    function contarTotalLikes() {
+      return Object.values(likesMap).filter(Boolean).length;
+    }
+
+    function atualizarContadorLikesTopo() {
+      if (contadorLikesTopoEl) {
+        contadorLikesTopoEl.textContent = contarTotalLikes();
+      }
+    }
+
+    function alternarLikeCard(event, categoriaId, nomePersonagem) {
+      event.stopPropagation();
+      const cat = CATEGORIAS.find((c) => c.id === categoriaId);
+      if (!cat) return;
+      const personagem = cat.personagens.find((p) => p.nome === nomePersonagem);
+      if (!personagem || !personagem.modelos || !personagem.modelos.length) return;
+
+      const likesAtuais = contarLikesPersonagem(personagem);
+      if (likesAtuais > 0) {
+        // Descurte todos os modelos curtidos deste personagem ao tocar no coração cheio do card
+        personagem.modelos.forEach((url) => {
+          delete likesMap[url];
+        });
+      } else {
+        // Curte o primeiro modelo 3D deste personagem
+        likesMap[personagem.modelos[0]] = true;
+      }
+
+      salvarLikes();
+      atualizarContadorLikesTopo();
+
+      if (modoFavoritos) {
+        abrirFavoritos();
+      } else if (categoriaAtual) {
+        renderizarPersonagens(categoriaAtual.personagens, categoriaAtual.id);
+      }
+      renderizarCategorias();
+    }
+
+    function curtirModeloAtual3D() {
+      if (!modelosAtuais.length) return;
+      const urlAtual = modelosAtuais[indiceModeloAtual];
+      if (likesMap[urlAtual]) {
+        delete likesMap[urlAtual];
+      } else {
+        likesMap[urlAtual] = true;
+      }
+
+      salvarLikes();
+      atualizarContadorLikesTopo();
+      atualizarBotaoLike3D(true);
+
+      if (modoFavoritos) {
+        abrirFavoritos();
+      } else if (categoriaAtual) {
+        renderizarPersonagens(categoriaAtual.personagens, categoriaAtual.id);
+      }
+      renderizarCategorias();
+    }
+
+    function atualizarBotaoLike3D(animar = false) {
+      if (!modelosAtuais.length || !btnLike3dEl) return;
+      const urlAtual = modelosAtuais[indiceModeloAtual];
+      const curtido = isModeloCurtido(urlAtual);
+
+      if (curtido) {
+        iconeLike3dEl.textContent = '❤️';
+        textoLike3dEl.textContent = 'Curtido';
+        btnLike3dEl.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/50 active:scale-95 text-xs sm:text-sm font-bold text-rose-200 transition cursor-pointer';
+      } else {
+        iconeLike3dEl.textContent = '🤍';
+        textoLike3dEl.textContent = 'Curtir';
+        btnLike3dEl.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 active:scale-95 text-xs sm:text-sm font-bold text-slate-200 transition cursor-pointer';
+      }
+
+      if (animar) {
+        iconeLike3dEl.classList.remove('animar-like');
+        void iconeLike3dEl.offsetWidth;
+        iconeLike3dEl.classList.add('animar-like');
+      }
+    }
 
     function selecionarValorPix(valor) {
       const infoEl = document.getElementById('valor-pix-selecionado');
@@ -696,6 +872,7 @@
     function renderizarCategorias() {
       gradeCategoriasEl.innerHTML = '';
       CATEGORIAS.forEach((cat) => {
+        const likesCat = contarLikesCategoria(cat);
         const card = document.createElement('button');
         card.type = 'button';
         card.onclick = () => abrirCategoria(cat.id);
@@ -710,6 +887,11 @@
               class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
             />
             <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/25 to-transparent"></div>
+            ${likesCat > 0 ? `
+              <span class="absolute top-3 left-3 text-xs font-bold px-2.5 py-1 rounded-full bg-rose-950/85 border border-rose-500/40 text-rose-200 backdrop-blur-xs">
+                ❤️ ${likesCat}
+              </span>
+            ` : ''}
             <span class="absolute top-3 right-3 text-xs font-bold px-2.5 py-1 rounded-full bg-slate-950/80 border border-slate-700/80 text-sky-300 backdrop-blur-xs">
               ${cat.personagens.length} ${cat.personagens.length === 1 ? 'personagem' : 'personagens'}
             </span>
@@ -733,7 +915,9 @@
       const encontrada = CATEGORIAS.find((c) => c.id === categoriaId);
       if (!encontrada) return;
 
+      modoFavoritos = false;
       categoriaAtual = encontrada;
+      avisoFavoritosVazioEl.classList.add('hidden');
       secaoCategoriasEl.classList.add('hidden');
       secaoPersonagensEl.classList.remove('hidden');
 
@@ -744,12 +928,48 @@
       subtituloTopoEl.textContent = encontrada.descricao;
       contadorItensEl.textContent = `${encontrada.personagens.length} ${encontrada.personagens.length === 1 ? 'personagem' : 'personagens'}`;
 
-      renderizarPersonagens(encontrada);
+      renderizarPersonagens(encontrada.personagens, encontrada.id);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function abrirFavoritos() {
+      modoFavoritos = true;
+      categoriaAtual = null;
+
+      const curtidos = [];
+      CATEGORIAS.forEach((cat) => {
+        cat.personagens.forEach((p) => {
+          if (contarLikesPersonagem(p) > 0) {
+            curtidos.push({ ...p, _categoriaId: cat.id, _categoriaNome: cat.nome });
+          }
+        });
+      });
+
+      secaoCategoriasEl.classList.add('hidden');
+      secaoPersonagensEl.classList.remove('hidden');
+
+      btnVoltarEl.classList.remove('hidden');
+      btnVoltarEl.classList.add('inline-flex');
+
+      tituloTopoEl.textContent = '3D Curtidos ❤️';
+      subtituloTopoEl.textContent = 'Seus modelos e personagens favoritos salvos';
+      contadorItensEl.textContent = `${curtidos.length} ${curtidos.length === 1 ? 'personagem' : 'personagens'}`;
+
+      if (curtidos.length === 0) {
+        gradePersonagensEl.innerHTML = '';
+        avisoFavoritosVazioEl.classList.remove('hidden');
+      } else {
+        avisoFavoritosVazioEl.classList.add('hidden');
+        renderizarPersonagens(curtidos, null);
+      }
+
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function voltarParaCategorias() {
+      modoFavoritos = false;
       categoriaAtual = null;
+      avisoFavoritosVazioEl.classList.add('hidden');
       secaoPersonagensEl.classList.add('hidden');
       secaoCategoriasEl.classList.remove('hidden');
 
@@ -762,14 +982,27 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function renderizarPersonagens(categoria) {
+    function renderizarPersonagens(listaPersonagens, categoriaIdPadrao) {
       gradePersonagensEl.innerHTML = '';
-      categoria.personagens.forEach((personagem) => {
+      listaPersonagens.forEach((personagem) => {
+        const catId = personagem._categoriaId || categoriaIdPadrao;
         const totalModelos = Array.isArray(personagem.modelos) ? personagem.modelos.length : 0;
-        const card = document.createElement('button');
-        card.type = 'button';
+        const likesPersonagem = contarLikesPersonagem(personagem);
+        const estaCurtido = likesPersonagem > 0;
+
+        const card = document.createElement('div');
+        card.role = 'button';
+        card.tabIndex = 0;
         card.onclick = () => abrirPersonagem3D(personagem);
+        card.onkeydown = (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            abrirPersonagem3D(personagem);
+          }
+        };
         card.className = 'card-personagem group text-left rounded-2xl overflow-hidden bg-slate-900/90 border border-slate-800 flex flex-col cursor-pointer shadow-lg';
+
+        const nomeEscapado = personagem.nome.replace(/'/g, "\\'");
 
         card.innerHTML = `
           <div class="relative aspect-[16/10] w-full overflow-hidden bg-slate-950">
@@ -780,6 +1013,21 @@
               class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
             />
             <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent"></div>
+
+            <button
+              type="button"
+              onclick="alternarLikeCard(event, '${catId}', '${nomeEscapado}')"
+              class="absolute top-3 left-3 z-10 inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full ${
+                estaCurtido
+                  ? 'bg-rose-600/90 border border-rose-400/60 text-white'
+                  : 'bg-slate-950/80 hover:bg-slate-900 border border-slate-700/80 text-slate-200'
+              } backdrop-blur-xs active:scale-90 transition cursor-pointer"
+              aria-label="${estaCurtido ? 'Descurtir' : 'Curtir'} ${personagem.nome}"
+            >
+              <span>${estaCurtido ? '❤️' : '🤍'}</span>
+              ${likesPersonagem > 0 ? `<span>${likesPersonagem}</span>` : ''}
+            </button>
+
             <span class="absolute top-3 right-3 text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-950/85 border border-indigo-500/40 text-indigo-200 backdrop-blur-xs">
               ${totalModelos} ${totalModelos === 1 ? 'modelo 3D' : 'modelos 3D'}
             </span>
@@ -787,7 +1035,7 @@
           <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between">
             <div>
               <h3 class="text-lg font-extrabold text-white group-hover:text-indigo-300 transition">${personagem.nome}</h3>
-              <p class="text-xs sm:text-sm text-slate-400 mt-1">${personagem.subtitulo || categoria.nome}</p>
+              <p class="text-xs sm:text-sm text-slate-400 mt-1">${personagem.subtitulo || personagem._categoriaNome || ''}</p>
             </div>
             <div class="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-indigo-400">
               <span>Visualizar em 3D</span>
@@ -805,7 +1053,7 @@
       indiceModeloAtual = 0;
 
       nome3dEl.textContent = personagem.nome;
-      categoria3dEl.textContent = categoriaAtual ? categoriaAtual.nome : 'Galeria 3D';
+      categoria3dEl.textContent = personagem._categoriaNome || (categoriaAtual ? categoriaAtual.nome : 'Galeria 3D');
 
       if (personagem.fundo3d) {
         fundo3dEl.src = personagem.fundo3d;
@@ -821,6 +1069,7 @@
       document.body.style.overflow = 'hidden';
 
       atualizarSetasModelos();
+      atualizarBotaoLike3D(false);
       carregarModeloAtual();
     }
 
@@ -843,6 +1092,7 @@
       if (!modelosAtuais.length) return;
       const urlModelo = modelosAtuais[indiceModeloAtual];
       badgeModeloEl.textContent = `Modelo ${indiceModeloAtual + 1}/${modelosAtuais.length}`;
+      atualizarBotaoLike3D(false);
 
       textoPorcentagemEl.textContent = 'Carregando 3D... 0%';
       carregando3dEl.classList.remove('hidden');
@@ -902,6 +1152,7 @@
       if (e.key === 'ArrowRight') alternarModelo(1);
     });
 
+    atualizarContadorLikesTopo();
     renderizarCategorias();
   </script>
 </body>
