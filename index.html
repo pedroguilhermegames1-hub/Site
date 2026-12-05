@@ -81,6 +81,17 @@
 
       <div class="flex items-center gap-2 shrink-0">
         <button
+          id="btn-perfil-topo"
+          type="button"
+          onclick="abrirModalPerfil(false)"
+          class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 transition active:scale-95 cursor-pointer max-w-[140px]"
+          title="Definir seu nome para likes e comentários"
+        >
+          <span>👤</span>
+          <span id="nome-usuario-topo" class="truncate">Seu nome</span>
+        </button>
+
+        <button
           id="btn-favoritos"
           type="button"
           onclick="abrirFavoritos()"
@@ -212,17 +223,27 @@
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
-        <button
-          id="btn-like-3d"
-          type="button"
-          onclick="curtirModeloAtual3D()"
-          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 active:scale-95 text-xs sm:text-sm font-bold text-slate-200 transition cursor-pointer"
-          aria-label="Curtir este modelo 3D"
-        >
-          <span id="icone-like-3d">🤍</span>
-          <span id="texto-like-3d">Curtir</span>
-          <span id="contagem-like-3d" class="px-1.5 py-0.5 rounded-md bg-slate-950/70 text-[11px] font-extrabold text-rose-300">0</span>
-        </button>
+        <div class="inline-flex items-center rounded-xl overflow-hidden border border-slate-700 bg-slate-800">
+          <button
+            id="btn-like-3d"
+            type="button"
+            onclick="curtirModeloAtual3D()"
+            class="inline-flex items-center gap-1.5 px-3 py-2 hover:bg-slate-700 active:scale-95 text-xs sm:text-sm font-bold text-slate-200 transition cursor-pointer"
+            aria-label="Curtir este modelo 3D"
+          >
+            <span id="icone-like-3d">🤍</span>
+            <span id="texto-like-3d">Curtir</span>
+          </button>
+          <button
+            id="btn-ver-quem-curtiu"
+            type="button"
+            onclick="abrirPainelQuemCurtiu()"
+            title="Ver quem curtiu este 3D"
+            class="px-2.5 py-2 bg-slate-950/70 hover:bg-slate-900 border-l border-slate-700 text-xs font-extrabold text-rose-300 transition cursor-pointer"
+          >
+            <span id="contagem-like-3d">0</span>
+          </button>
+        </div>
         <button
           id="btn-comentarios-3d"
           type="button"
@@ -251,58 +272,98 @@
       </div>
     </div>
 
-    <!-- Área central do visualizador 3D -->
-    <div id="container-viewer-3d" class="relative flex-1 max-w-5xl w-full mx-auto my-3 rounded-2xl overflow-hidden border border-slate-800 bg-slate-900/60">
+    <!-- Área Central do Visualizador 3D -->
+    <div class="relative flex-1 max-w-5xl w-full mx-auto my-3 rounded-2xl overflow-hidden bg-slate-900/90 border border-slate-800 flex items-center justify-center shadow-2xl">
+      <!-- Imagem de fundo personalizada do personagem -->
       <img
         id="fundo-3d"
         src=""
         alt=""
-        class="hidden absolute inset-0 w-full h-full object-cover opacity-65 pointer-events-none select-none z-0"
+        class="hidden absolute inset-0 w-full h-full object-cover opacity-55 pointer-events-none"
       />
       <div
         id="overlay-fundo-3d"
-        class="hidden absolute inset-0 bg-gradient-to-t from-slate-950/70 via-slate-950/20 to-slate-950/60 pointer-events-none z-0"
+        class="hidden absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/35 to-slate-950/60 pointer-events-none"
       ></div>
-      <model-viewer
-        id="viewer-3d"
-        class="relative z-10"
-        camera-controls
-        auto-rotate
-        rotation-per-second="22deg"
-        shadow-intensity="0.8"
-        exposure="0.95"
-        environment-image="legacy"
-        ar
-        ar-modes="webxr scene-viewer quick-look"
-      ></model-viewer>
 
       <!-- Indicador de carregamento -->
       <div
         id="carregando-3d"
-        class="hidden absolute inset-0 z-20 bg-slate-950/80 backdrop-blur-xs flex flex-col items-center justify-center gap-3 p-4 text-center pointer-events-none"
+        class="hidden absolute inset-0 z-20 flex flex-col items-center justify-center bg-slate-950/75 backdrop-blur-xs pointer-events-none"
       >
-        <div class="w-10 h-10 rounded-full border-4 border-sky-400/30 border-t-sky-400 animate-spin"></div>
-        <p id="texto-porcentagem" class="text-sm font-semibold text-sky-300">Carregando 3D... 0%</p>
+        <div class="w-10 h-10 border-4 border-sky-500/30 border-t-sky-400 rounded-full animate-spin mb-3"></div>
+        <p id="texto-porcentagem" class="text-xs sm:text-sm font-bold text-sky-300">Carregando 3D... 0%</p>
       </div>
 
-      <!-- Setas laterais para alternar entre múltiplos modelos do mesmo personagem -->
+      <!-- Seta Modelo Anterior -->
       <button
         id="btn-modelo-anterior"
+        type="button"
         onclick="alternarModelo(-1)"
-        class="hidden absolute left-3 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-slate-900/85 hover:bg-slate-800 border border-slate-700 text-white font-bold text-lg items-center justify-center shadow-lg transition active:scale-95 cursor-pointer"
+        class="hidden absolute left-3 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-slate-950/80 hover:bg-slate-800 border border-slate-700 text-white text-xl font-bold items-center justify-center transition active:scale-95 cursor-pointer"
         aria-label="Modelo anterior"
       >
         ‹
       </button>
 
+      <!-- Visualizador 3D -->
+      <model-viewer
+        id="viewer-3d"
+        camera-controls
+        auto-rotate
+        shadow-intensity="1"
+        exposure="1"
+        interaction-prompt="auto"
+        class="relative z-10 w-full h-full"
+      ></model-viewer>
+
+      <!-- Seta Próximo Modelo -->
       <button
         id="btn-proximo-modelo"
+        type="button"
         onclick="alternarModelo(1)"
-        class="hidden absolute right-3 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-slate-900/85 hover:bg-slate-800 border border-slate-700 text-white font-bold text-lg items-center justify-center shadow-lg transition active:scale-95 cursor-pointer"
+        class="hidden absolute right-3 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-slate-950/80 hover:bg-slate-800 border border-slate-700 text-white text-xl font-bold items-center justify-center transition active:scale-95 cursor-pointer"
         aria-label="Próximo modelo"
       >
         ›
       </button>
+
+      <!-- Gaveta lateral de Quem Curtiu (estilo Instagram) -->
+      <aside
+        id="painel-quem-curtiu-3d"
+        class="hidden absolute inset-y-0 right-0 z-30 w-full sm:w-80 max-w-full bg-slate-950/95 backdrop-blur-md border-l border-slate-800 flex flex-col justify-between shadow-2xl"
+      >
+        <div class="p-4 border-b border-slate-800 flex items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-extrabold text-white flex items-center gap-1.5">
+              <span>❤️</span>
+              <span>Curtido por</span>
+            </h3>
+            <p id="subtitulo-quem-curtiu-3d" class="text-[11px] text-slate-400 mt-0.5 truncate">
+              Pessoas que curtiram este 3D
+            </p>
+          </div>
+          <button
+            type="button"
+            onclick="fecharPainelQuemCurtiu()"
+            class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 transition cursor-pointer"
+          >
+            ✕
+          </button>
+        </div>
+
+        <div id="lista-quem-curtiu-3d" class="flex-1 overflow-y-auto p-4 space-y-2.5"></div>
+
+        <div class="p-3.5 border-t border-slate-800 bg-slate-900/80 text-center">
+          <button
+            type="button"
+            onclick="curtirModeloAtual3D()"
+            class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs font-bold text-white transition cursor-pointer"
+          >
+            Curtir / Descurtir este modelo
+          </button>
+        </div>
+      </aside>
 
       <!-- Gaveta lateral de comentários do modelo 3D -->
       <aside
@@ -335,7 +396,7 @@
             id="input-autor-comentario"
             type="text"
             maxlength="30"
-            placeholder="Seu nome ou apelido (opcional)"
+            placeholder="Seu nome ou @apelido"
             class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 focus:border-sky-500 focus:outline-none text-xs text-white placeholder-slate-500"
           />
           <div class="flex items-end gap-2">
@@ -361,9 +422,117 @@
 
     <!-- Rodapé de ajuda -->
     <div class="max-w-5xl w-full mx-auto text-center text-xs text-slate-400">
-      Arraste para girar • Pinça ou scroll para zoom • Use as setas laterais quando houver mais de um modelo
+      Toque no número ao lado de Curtir para ver quem curtiu • Toque em 💬 para comentar
     </div>
   </div>
+
+  <!-- Modal para o visitante definir seu nome (para aparecer nos likes e comentários) -->
+  <div
+    id="modal-perfil"
+    class="hidden fixed inset-0 z-[60] bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4"
+  >
+    <div class="w-full max-w-sm rounded-2xl bg-slate-900 border border-slate-800 p-5 shadow-2xl space-y-4">
+      <div>
+        <h3 class="text-base font-extrabold text-white">Como você quer aparecer?</h3>
+        <p class="text-xs text-slate-400 mt-1">
+          Seu nome vai aparecer na lista de quem curtiu e nos seus comentários.
+        </p>
+      </div>
+      <form onsubmit="salvarPerfilUsuario(event)" class="space-y-3">
+        <input
+          id="input-nome-perfil"
+          type="text"
+          maxlength="28"
+          required
+          placeholder="Ex: Pedro, @joao3d..."
+          class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 focus:border-sky-500 focus:outline-none text-sm text-white placeholder-slate-500"
+        />
+        <div class="flex items-center justify-end gap-2">
+          <button
+            type="button"
+            onclick="fecharModalPerfil()"
+            class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 transition cursor-pointer"
+          >
+            Cancelar
+          </button>
+          <button
+            type="submit"
+            class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-xs font-bold text-white transition cursor-pointer"
+          >
+            Salvar Nome
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Firebase SDK (opcional: cole sua config abaixo para sincronizar likes e comentários entre todos os usuários) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, doc, setDoc, deleteDoc, addDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // COLE AQUI A CONFIGURAÇÃO DO SEU FIREBASE PARA SINCRONIZAR COM TODO O PÚBLICO:
+    const FIREBASE_CONFIG = {
+      apiKey: "",
+      authDomain: "",
+      projectId: "",
+      storageBucket: "",
+      messagingSenderId: "",
+      appId: ""
+    };
+
+    if (FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId) {
+      try {
+        const app = initializeApp(FIREBASE_CONFIG);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        await signInAnonymously(auth);
+        const uid = auth.currentUser.uid;
+        window.galeriaNuvem = { ativo: true, uid, db, collection, doc, setDoc, deleteDoc, addDoc };
+
+        // Escuta TODOS os likes de TODOS os usuários em tempo real
+        onSnapshot(collection(db, "likes_modelos"), (snap) => {
+          const mapaGlobal = {};
+          snap.forEach((docSnap) => {
+            const dados = docSnap.data();
+            if (!dados || !dados.modeloUrl) return;
+            if (!mapaGlobal[dados.modeloUrl]) mapaGlobal[dados.modeloUrl] = [];
+            mapaGlobal[dados.modeloUrl].push({
+              id: docSnap.id,
+              uid: dados.uid || "",
+              nome: dados.nome || "Visitante",
+              criadoEm: dados.criadoEm || 0
+            });
+          });
+          window.receberLikesGlobais(mapaGlobal);
+        });
+
+        // Escuta TODOS os comentários de TODOS os usuários em tempo real
+        onSnapshot(collection(db, "comentarios_modelos"), (snap) => {
+          const mapaComentarios = {};
+          snap.forEach((docSnap) => {
+            const dados = docSnap.data();
+            if (!dados || !dados.modeloUrl) return;
+            if (!mapaComentarios[dados.modeloUrl]) mapaComentarios[dados.modeloUrl] = [];
+            mapaComentarios[dados.modeloUrl].push({
+              id: docSnap.id,
+              autor: dados.autor || "Visitante",
+              texto: dados.texto || "",
+              criadoEm: dados.criadoEm || 0
+            });
+          });
+          Object.keys(mapaComentarios).forEach((url) => {
+            mapaComentarios[url].sort((a, b) => (a.criadoEm || 0) - (b.criadoEm || 0));
+          });
+          window.receberComentariosGlobais(mapaComentarios);
+        });
+      } catch (err) {
+        console.warn("Modo offline ativo:", err);
+      }
+    }
+  </script>
 
   <script>
     const GITHUB_USER = 'pedroguilhermegames1-hub';
@@ -376,6 +545,9 @@
 
     // Chave do localStorage para salvar os comentários nos modelos 3D
     const STORAGE_COMENTARIOS_KEY = 'galeria3d_comentarios_modelos_v1';
+
+    // Chave do localStorage para salvar o nome/perfil do visitante
+    const STORAGE_PERFIL_KEY = 'galeria3d_perfil_usuario_v1';
 
     function rawUrl(repo, arquivo, branch = 'main') {
       const encoded = arquivo
@@ -466,6 +638,18 @@
             palavrasChave: ['doey', 'clay', 'doughman'],
             modelos: [
               rawUrl('Jnnini', 'Colorful Clay Figure.glb')
+            ]
+          },
+          {
+            nome: 'Doctor',
+            subtitulo: 'Capítulo 4 • Harley Sawyer',
+            imagem: rawUrl('Bubuib', 'IMG_7031.jpeg'),
+            fundo3d: rawUrl('Bubuib', 'IMG_7032.jpeg'),
+            fallbackImagem: placeholderImg('Doctor', '090d16', '38bdf8'),
+            palavrasChave: ['doctor', 'harley sawyer', 'tv head', 'eye screen'],
+            modelos: [
+              rawUrl('Bubuib', 'Robed Robot with Eye Screen.glb'),
+              rawUrl('Bubuib', 'TV Head Robot.glb')
             ]
           }
         ]
@@ -755,8 +939,12 @@
     ];
 
     let likesMap = carregarLikes();
+    let likesGlobaisMap = {}; // { [urlModelo]: [{ uid, nome, criadoEm }] }
     let comentariosMap = carregarComentarios();
+    let perfilUsuario = carregarPerfilUsuario();
+    let acaoAposPerfil = null;
     let painelComentariosAberto = false;
+    let painelQuemCurtiuAberto = false;
     let modoFavoritos = false;
     let categoriaAtual = null;
     let personagemAtual = null;
@@ -791,19 +979,118 @@
     const contagemLike3dEl = document.getElementById('contagem-like-3d');
     const contagemComentarios3dEl = document.getElementById('contagem-comentarios-3d');
     const painelComentarios3dEl = document.getElementById('painel-comentarios-3d');
+    const painelQuemCurtiu3dEl = document.getElementById('painel-quem-curtiu-3d');
+    const subtituloQuemCurtiu3dEl = document.getElementById('subtitulo-quem-curtiu-3d');
+    const listaQuemCurtiu3dEl = document.getElementById('lista-quem-curtiu-3d');
     const subtituloComentarios3dEl = document.getElementById('subtitulo-comentarios-3d');
     const listaComentarios3dEl = document.getElementById('lista-comentarios-3d');
     const inputAutorComentarioEl = document.getElementById('input-autor-comentario');
     const inputTextoComentarioEl = document.getElementById('input-texto-comentario');
     const erroComentario3dEl = document.getElementById('erro-comentario-3d');
+    const nomeUsuarioTopoEl = document.getElementById('nome-usuario-topo');
+    const modalPerfilEl = document.getElementById('modal-perfil');
+    const inputNomePerfilEl = document.getElementById('input-nome-perfil');
 
-    // Gera uma contagem pública base consistente por modelo 3D e soma os likes do usuário
-    function obterLikesPublicosBase(urlModelo) {
-      return 0;
+    function carregarPerfilUsuario() {
+      try {
+        const salvo = localStorage.getItem(STORAGE_PERFIL_KEY);
+        return salvo ? JSON.parse(salvo) : { nome: '', idLocal: `user_${Math.random().toString(36).slice(2, 10)}` };
+      } catch (e) {
+        return { nome: '', idLocal: `user_${Math.random().toString(36).slice(2, 10)}` };
+      }
+    }
+
+    function salvarPerfilNoStorage() {
+      try {
+        localStorage.setItem(STORAGE_PERFIL_KEY, JSON.stringify(perfilUsuario));
+      } catch (e) {}
+    }
+
+    function atualizarTopoPerfil() {
+      if (nomeUsuarioTopoEl) {
+        nomeUsuarioTopoEl.textContent = perfilUsuario.nome || 'Seu nome';
+      }
+      if (inputAutorComentarioEl && perfilUsuario.nome && !inputAutorComentarioEl.value) {
+        inputAutorComentarioEl.value = perfilUsuario.nome;
+      }
+    }
+
+    function abrirModalPerfil(callbackDepois = null) {
+      acaoAposPerfil = typeof callbackDepois === 'function' ? callbackDepois : null;
+      if (inputNomePerfilEl) {
+        inputNomePerfilEl.value = perfilUsuario.nome || '';
+      }
+      if (modalPerfilEl) {
+        modalPerfilEl.classList.remove('hidden');
+        setTimeout(() => inputNomePerfilEl && inputNomePerfilEl.focus(), 60);
+      }
+    }
+
+    function fecharModalPerfil() {
+      if (modalPerfilEl) modalPerfilEl.classList.add('hidden');
+      acaoAposPerfil = null;
+    }
+
+    function salvarPerfilUsuario(event) {
+      event.preventDefault();
+      const nomeDigitado = (inputNomePerfilEl ? inputNomePerfilEl.value : '').trim();
+      if (!nomeDigitado) return;
+      perfilUsuario.nome = nomeDigitado;
+      salvarPerfilNoStorage();
+      atualizarTopoPerfil();
+      const cb = acaoAposPerfil;
+      fecharModalPerfil();
+      if (cb) cb();
+    }
+
+    function obterMeuUid() {
+      if (window.galeriaNuvem && window.galeriaNuvem.uid) return window.galeriaNuvem.uid;
+      return perfilUsuario.idLocal;
+    }
+
+    function nuvemAtiva() {
+      return Boolean(window.galeriaNuvem && window.galeriaNuvem.ativo);
+    }
+
+    function modeloDocId(urlModelo) {
+      return btoa(unescape(encodeURIComponent(urlModelo))).replace(/[^a-zA-Z0-9]/g, '').slice(0, 80);
+    }
+
+    window.receberLikesGlobais = function(mapaGlobal) {
+      likesGlobaisMap = mapaGlobal || {};
+      atualizarContadorLikesTopo();
+      atualizarBotaoLike3D(false);
+      if (painelQuemCurtiuAberto) renderizarQuemCurtiu3D();
+      if (modoFavoritos) {
+        abrirFavoritos();
+      } else if (categoriaAtual) {
+        renderizarPersonagens(categoriaAtual.personagens, categoriaAtual.id);
+      }
+      renderizarCategorias();
+    };
+
+    window.receberComentariosGlobais = function(mapaComentarios) {
+      comentariosMap = mapaComentarios || {};
+      atualizarContadorComentarios3D();
+      if (painelComentariosAberto) renderizarComentarios3D();
+    };
+
+    function obterListaQuemCurtiuModelo(urlModelo) {
+      if (nuvemAtiva()) {
+        return Array.isArray(likesGlobaisMap[urlModelo]) ? likesGlobaisMap[urlModelo] : [];
+      }
+      if (likesMap[urlModelo]) {
+        return [{
+          uid: obterMeuUid(),
+          nome: perfilUsuario.nome || 'Você',
+          criadoEm: Date.now()
+        }];
+      }
+      return [];
     }
 
     function obterTotalLikesModelo(urlModelo) {
-      return obterLikesPublicosBase(urlModelo) + (isModeloCurtido(urlModelo) ? 1 : 0);
+      return obterListaQuemCurtiuModelo(urlModelo).length;
     }
 
     function carregarLikes() {
@@ -818,12 +1105,14 @@
     function salvarLikes() {
       try {
         localStorage.setItem(STORAGE_LIKES_KEY, JSON.stringify(likesMap));
-      } catch (e) {
-        // Ignora erro caso armazenamento esteja bloqueado
-      }
+      } catch (e) {}
     }
 
     function isModeloCurtido(urlModelo) {
+      if (nuvemAtiva()) {
+        const meuUid = obterMeuUid();
+        return obterListaQuemCurtiuModelo(urlModelo).some((item) => item.uid === meuUid);
+      }
       return Boolean(likesMap[urlModelo]);
     }
 
@@ -842,6 +1131,9 @@
     }
 
     function contarTotalLikes() {
+      if (nuvemAtiva()) {
+        return Object.values(likesGlobaisMap).reduce((acc, lista) => acc + lista.length, 0);
+      }
       return Object.values(likesMap).filter(Boolean).length;
     }
 
@@ -939,6 +1231,7 @@
 
     function alternarPainelComentarios() {
       if (!painelComentarios3dEl) return;
+      fecharPainelQuemCurtiu();
       painelComentariosAberto = !painelComentariosAberto;
       if (painelComentariosAberto) {
         painelComentarios3dEl.classList.remove('hidden');
@@ -958,12 +1251,69 @@
       }
     }
 
-    function enviarComentario3D(event) {
+    function abrirPainelQuemCurtiu() {
+      if (!painelQuemCurtiu3dEl) return;
+      fecharPainelComentarios();
+      painelQuemCurtiuAberto = true;
+      painelQuemCurtiu3dEl.classList.remove('hidden');
+      renderizarQuemCurtiu3D();
+    }
+
+    function fecharPainelQuemCurtiu() {
+      painelQuemCurtiuAberto = false;
+      if (painelQuemCurtiu3dEl) {
+        painelQuemCurtiu3dEl.classList.add('hidden');
+      }
+    }
+
+    function renderizarQuemCurtiu3D() {
+      if (!listaQuemCurtiu3dEl) return;
+      const urlAtual = modelosAtuais[indiceModeloAtual];
+      const lista = obterListaQuemCurtiuModelo(urlAtual);
+
+      if (subtituloQuemCurtiu3dEl) {
+        subtituloQuemCurtiu3dEl.textContent = `${lista.length} ${lista.length === 1 ? 'curtida' : 'curtidas'} neste modelo`;
+      }
+
+      if (!lista.length) {
+        listaQuemCurtiu3dEl.innerHTML = `
+          <div class="rounded-xl bg-slate-900/70 border border-slate-800/80 p-5 text-center my-4">
+            <p class="text-xs font-bold text-slate-300">Nenhuma curtida ainda</p>
+            <p class="text-[11px] text-slate-400 mt-1">Seja o primeiro a curtir este modelo 3D!</p>
+          </div>
+        `;
+        return;
+      }
+
+      listaQuemCurtiu3dEl.innerHTML = lista
+        .slice()
+        .reverse()
+        .map((item) => {
+          const inicial = (item.nome || 'V').trim().charAt(0).toUpperCase();
+          return `
+            <div class="flex items-center justify-between gap-2.5 rounded-xl bg-slate-900/90 border border-slate-800 p-2.5">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-rose-600 to-amber-500 flex items-center justify-center text-xs font-extrabold text-white shrink-0">
+                  ${escaparHtml(inicial)}
+                </div>
+                <div class="min-w-0">
+                  <p class="text-xs font-bold text-white truncate">${escaparHtml(item.nome || 'Visitante')}</p>
+                  <p class="text-[10px] text-slate-400">${escaparHtml(formatarDataComentario(item.criadoEm) || 'Curtiu')}</p>
+                </div>
+              </div>
+              <span class="text-xs">❤️</span>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    async function enviarComentario3D(event) {
       event.preventDefault();
       if (!modelosAtuais.length) return;
 
       const urlAtual = modelosAtuais[indiceModeloAtual];
-      const autorLimpo = (inputAutorComentarioEl ? inputAutorComentarioEl.value : '').trim() || 'Visitante';
+      const autorLimpo = (inputAutorComentarioEl ? inputAutorComentarioEl.value : '').trim() || perfilUsuario.nome || 'Visitante';
       const textoLimpo = (inputTextoComentarioEl ? inputTextoComentarioEl.value : '').trim();
 
       if (!textoLimpo) {
@@ -974,25 +1324,43 @@
         return;
       }
 
+      if (!perfilUsuario.nome && autorLimpo !== 'Visitante') {
+        perfilUsuario.nome = autorLimpo;
+        salvarPerfilNoStorage();
+        atualizarTopoPerfil();
+      }
+
       if (erroComentario3dEl) {
         erroComentario3dEl.classList.add('hidden');
         erroComentario3dEl.textContent = '';
       }
 
       try {
-        if (!Array.isArray(comentariosMap[urlAtual])) {
-          comentariosMap[urlAtual] = [];
+        if (nuvemAtiva()) {
+          const { db, collection, addDoc, uid } = window.galeriaNuvem;
+          await addDoc(collection(db, 'comentarios_modelos'), {
+            modeloUrl: urlAtual,
+            uid,
+            autor: autorLimpo,
+            texto: textoLimpo,
+            criadoEm: Date.now()
+          });
+        } else {
+          if (!Array.isArray(comentariosMap[urlAtual])) {
+            comentariosMap[urlAtual] = [];
+          }
+          comentariosMap[urlAtual].push({
+            id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+            autor: autorLimpo,
+            texto: textoLimpo,
+            criadoEm: Date.now()
+          });
+          salvarComentarios();
+          renderizarComentarios3D();
         }
-        comentariosMap[urlAtual].push({
-          id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-          autor: autorLimpo,
-          texto: textoLimpo,
-          criadoEm: Date.now()
-        });
-        salvarComentarios();
       } catch (e) {
         if (erroComentario3dEl) {
-          erroComentario3dEl.textContent = 'Não foi possível salvar o comentário agora.';
+          erroComentario3dEl.textContent = 'Não foi possível enviar o comentário agora.';
           erroComentario3dEl.classList.remove('hidden');
         }
         return;
@@ -1001,10 +1369,51 @@
       if (inputTextoComentarioEl) {
         inputTextoComentarioEl.value = '';
       }
-      renderizarComentarios3D();
     }
 
-    function alternarLikeCard(event, categoriaId, nomePersonagem) {
+    async function alternarLikeUrlModelo(urlModelo, forcarCurtir = null) {
+      const jaCurtido = isModeloCurtido(urlModelo);
+      const vaiCurtir = forcarCurtir !== null ? forcarCurtir : !jaCurtido;
+
+      if (vaiCurtir && !perfilUsuario.nome) {
+        abrirModalPerfil(() => alternarLikeUrlModelo(urlModelo, true));
+        return;
+      }
+
+      if (nuvemAtiva()) {
+        const { db, doc, setDoc, deleteDoc, uid } = window.galeriaNuvem;
+        const likeId = `${uid}_${modeloDocId(urlModelo)}`;
+        const ref = doc(db, 'likes_modelos', likeId);
+        if (vaiCurtir) {
+          await setDoc(ref, {
+            modeloUrl: urlModelo,
+            uid,
+            nome: perfilUsuario.nome || 'Visitante',
+            criadoEm: Date.now()
+          });
+        } else {
+          await deleteDoc(ref);
+        }
+      } else {
+        if (vaiCurtir) {
+          likesMap[urlModelo] = true;
+        } else {
+          delete likesMap[urlModelo];
+        }
+        salvarLikes();
+        atualizarContadorLikesTopo();
+        atualizarBotaoLike3D(true);
+        if (painelQuemCurtiuAberto) renderizarQuemCurtiu3D();
+        if (modoFavoritos) {
+          abrirFavoritos();
+        } else if (categoriaAtual) {
+          renderizarPersonagens(categoriaAtual.personagens, categoriaAtual.id);
+        }
+        renderizarCategorias();
+      }
+    }
+
+    async function alternarLikeCard(event, categoriaId, nomePersonagem) {
       event.stopPropagation();
       const cat = CATEGORIAS.find((c) => c.id === categoriaId);
       if (!cat) return;
@@ -1013,45 +1422,20 @@
 
       const likesUsuario = contarLikesUsuarioPersonagem(personagem);
       if (likesUsuario > 0) {
-        // Descurte todos os modelos curtidos deste personagem ao tocar no coração cheio do card
-        personagem.modelos.forEach((url) => {
-          delete likesMap[url];
-        });
+        for (const url of personagem.modelos) {
+          if (isModeloCurtido(url)) {
+            await alternarLikeUrlModelo(url, false);
+          }
+        }
       } else {
-        // Curte o primeiro modelo 3D deste personagem
-        likesMap[personagem.modelos[0]] = true;
+        await alternarLikeUrlModelo(personagem.modelos[0], true);
       }
-
-      salvarLikes();
-      atualizarContadorLikesTopo();
-
-      if (modoFavoritos) {
-        abrirFavoritos();
-      } else if (categoriaAtual) {
-        renderizarPersonagens(categoriaAtual.personagens, categoriaAtual.id);
-      }
-      renderizarCategorias();
     }
 
-    function curtirModeloAtual3D() {
+    async function curtirModeloAtual3D() {
       if (!modelosAtuais.length) return;
       const urlAtual = modelosAtuais[indiceModeloAtual];
-      if (likesMap[urlAtual]) {
-        delete likesMap[urlAtual];
-      } else {
-        likesMap[urlAtual] = true;
-      }
-
-      salvarLikes();
-      atualizarContadorLikesTopo();
-      atualizarBotaoLike3D(true);
-
-      if (modoFavoritos) {
-        abrirFavoritos();
-      } else if (categoriaAtual) {
-        renderizarPersonagens(categoriaAtual.personagens, categoriaAtual.id);
-      }
-      renderizarCategorias();
+      await alternarLikeUrlModelo(urlAtual);
     }
 
     function atualizarBotaoLike3D(animar = false) {
@@ -1067,11 +1451,11 @@
       if (curtido) {
         iconeLike3dEl.textContent = '❤️';
         textoLike3dEl.textContent = 'Curtido';
-        btnLike3dEl.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/50 active:scale-95 text-xs sm:text-sm font-bold text-rose-200 transition cursor-pointer';
+        btnLike3dEl.className = 'inline-flex items-center gap-1.5 px-3 py-2 bg-rose-500/20 hover:bg-rose-500/30 active:scale-95 text-xs sm:text-sm font-bold text-rose-200 transition cursor-pointer';
       } else {
         iconeLike3dEl.textContent = '🤍';
         textoLike3dEl.textContent = 'Curtir';
-        btnLike3dEl.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 active:scale-95 text-xs sm:text-sm font-bold text-slate-200 transition cursor-pointer';
+        btnLike3dEl.className = 'inline-flex items-center gap-1.5 px-3 py-2 hover:bg-slate-700 active:scale-95 text-xs sm:text-sm font-bold text-slate-200 transition cursor-pointer';
       }
 
       if (animar) {
@@ -1362,6 +1746,9 @@
       if (painelComentariosAberto) {
         renderizarComentarios3D();
       }
+      if (painelQuemCurtiuAberto) {
+        renderizarQuemCurtiu3D();
+      }
 
       textoPorcentagemEl.textContent = 'Carregando 3D... 0%';
       carregando3dEl.classList.remove('hidden');
@@ -1391,6 +1778,7 @@
 
     function fechar3D() {
       fecharPainelComentarios();
+      fecharPainelQuemCurtiu();
       tela3dEl.classList.add('hidden');
       viewer3dEl.removeAttribute('src');
       carregando3dEl.classList.add('hidden');
@@ -1421,6 +1809,8 @@
       if (e.key === 'Escape') {
         if (painelComentariosAberto) {
           fecharPainelComentarios();
+        } else if (painelQuemCurtiuAberto) {
+          fecharPainelQuemCurtiu();
         } else {
           fechar3D();
         }
@@ -1429,6 +1819,7 @@
       if (!digitandoCampo && e.key === 'ArrowRight') alternarModelo(1);
     });
 
+    atualizarTopoPerfil();
     atualizarContadorLikesTopo();
     renderizarCategorias();
   </script>
