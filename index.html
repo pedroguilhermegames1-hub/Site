@@ -513,6 +513,7 @@
             modelos: [
               rawUrl('Vhi', 'Xenomorph.glb'),
               rawUrl('Jnnini', 'Xenomorph.glb'),
+              rawUrl('Jnnini', 'Predator vs Xenomorph.glb'),
               rawUrl('Vhi', 'Mind Flayer.glb')
             ]
           },
@@ -526,6 +527,18 @@
             modelos: [
               rawUrl('Znznxnb', 'Demogorgon.glb')
             ]
+          },
+          {
+            nome: 'Predador',
+            subtitulo: 'Yautja • O Predador',
+            imagem: rawUrl('Jnnini', 'IMG_6955.jpeg'),
+            fundo3d: rawUrl('Jnnini', 'IMG_6954.jpeg'),
+            fallbackImagem: placeholderImg('Predador', '052e16', 'bbf7d0'),
+            palavrasChave: ['predator', 'predador'],
+            modelos: [
+              rawUrl('Jnnini', 'Predator.glb'),
+              rawUrl('Jnnini', 'Predator vs Xenomorph.glb')
+            ]
           }
         ]
       }
@@ -533,494 +546,279 @@
 
     let categoriaAtual = null;
     let personagemAtual = null;
+    let modelosAtuais = [];
     let indiceModeloAtual = 0;
 
-    let filaUrls = [];
-    let indiceFila = 0;
-    let idSessao = 0;
-    let timerTimeoutTentativa = null;
+    const gradeCategoriasEl = document.getElementById('grade-categorias');
+    const gradePersonagensEl = document.getElementById('grade-personagens');
+    const secaoCategoriasEl = document.getElementById('secao-categorias');
+    const secaoPersonagensEl = document.getElementById('secao-personagens');
+    const btnVoltarEl = document.getElementById('btn-voltar');
+    const tituloTopoEl = document.getElementById('titulo-topo');
+    const subtituloTopoEl = document.getElementById('subtitulo-topo');
+    const contadorItensEl = document.getElementById('contador-itens');
 
-    function inicializarAreaPix() {
-      const textoPix = document.getElementById('chave-pix-texto');
-      if (textoPix) {
-        textoPix.textContent = CHAVE_PIX_ALEATORIA;
-      }
-    }
+    const tela3dEl = document.getElementById('tela-3d');
+    const viewer3dEl = document.getElementById('viewer-3d');
+    const fundo3dEl = document.getElementById('fundo-3d');
+    const overlayFundo3dEl = document.getElementById('overlay-fundo-3d');
+    const nome3dEl = document.getElementById('nome-3d');
+    const categoria3dEl = document.getElementById('categoria-3d');
+    const badgeModeloEl = document.getElementById('badge-modelo');
+    const carregando3dEl = document.getElementById('carregando-3d');
+    const textoPorcentagemEl = document.getElementById('texto-porcentagem');
+    const btnAnteriorEl = document.getElementById('btn-modelo-anterior');
+    const btnProximoEl = document.getElementById('btn-proximo-modelo');
 
     function selecionarValorPix(valor) {
-      const label = document.getElementById('valor-pix-selecionado');
-      if (label) {
-        label.textContent = `Valor escolhido: ${valor}`;
+      const infoEl = document.getElementById('valor-pix-selecionado');
+      if (infoEl) {
+        infoEl.textContent = `Valor escolhido: ${valor}`;
       }
       document.querySelectorAll('.btn-valor-pix').forEach((btn) => {
-        const ativo = btn.getAttribute('data-valor-pix') === valor;
-        btn.classList.toggle('bg-emerald-600/30', ativo);
-        btn.classList.toggle('border-emerald-400', ativo);
-        btn.classList.toggle('text-emerald-200', ativo);
+        if (btn.getAttribute('data-valor-pix') === valor) {
+          btn.classList.add('bg-emerald-600/40', 'border-emerald-400', 'text-emerald-200');
+          btn.classList.remove('bg-slate-800', 'border-slate-700', 'text-slate-200');
+        } else {
+          btn.classList.remove('bg-emerald-600/40', 'border-emerald-400', 'text-emerald-200');
+          btn.classList.add('bg-slate-800', 'border-slate-700', 'text-slate-200');
+        }
       });
     }
 
     async function copiarChavePix() {
       const btn = document.getElementById('btn-copiar-pix');
-      const chave = CHAVE_PIX_ALEATORIA;
-
       try {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          await navigator.clipboard.writeText(chave);
-        } else {
-          const tempInput = document.createElement('input');
-          tempInput.value = chave;
-          document.body.appendChild(tempInput);
-          tempInput.select();
-          document.execCommand('copy');
-          document.body.removeChild(tempInput);
-        }
-
-        if (btn) {
-          const textoOriginal = btn.textContent;
-          btn.textContent = 'Pix copiado! ✓';
-          setTimeout(() => {
-            btn.textContent = textoOriginal;
-          }, 2000);
-        }
+        await navigator.clipboard.writeText(CHAVE_PIX_ALEATORIA);
       } catch (e) {
-        // Ignora erro caso o navegador bloqueie cópia automática
+        const temp = document.createElement('textarea');
+        temp.value = CHAVE_PIX_ALEATORIA;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        document.body.removeChild(temp);
       }
-    }
-
-    function limparTimerTentativa() {
-      if (timerTimeoutTentativa) {
-        clearTimeout(timerTimeoutTentativa);
-        timerTimeoutTentativa = null;
+      if (btn) {
+        const original = btn.textContent;
+        btn.textContent = 'Copiado! ✓';
+        btn.classList.replace('bg-emerald-600', 'bg-sky-600');
+        setTimeout(() => {
+          btn.textContent = original;
+          btn.classList.replace('bg-sky-600', 'bg-emerald-600');
+        }, 2200);
       }
     }
 
     function renderizarCategorias() {
-      const grade = document.getElementById('grade-categorias');
-      const secaoCat = document.getElementById('secao-categorias');
-      const secaoPers = document.getElementById('secao-personagens');
-      const btnVoltar = document.getElementById('btn-voltar');
-      const tituloTopo = document.getElementById('titulo-topo');
-      const subtituloTopo = document.getElementById('subtitulo-topo');
-      const contador = document.getElementById('contador-itens');
+      gradeCategoriasEl.innerHTML = '';
+      CATEGORIAS.forEach((cat) => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.onclick = () => abrirCategoria(cat.id);
+        card.className = 'card-categoria group text-left rounded-2xl overflow-hidden bg-slate-900/90 border border-slate-800 flex flex-col cursor-pointer shadow-lg';
 
-      categoriaAtual = null;
-      secaoCat.classList.remove('hidden');
-      secaoPers.classList.add('hidden');
-      btnVoltar.classList.add('hidden');
-      btnVoltar.classList.remove('flex');
-
-      tituloTopo.textContent = 'Galeria 3D';
-      subtituloTopo.textContent = 'Escolha uma categoria para explorar os personagens';
-      contador.textContent = `${CATEGORIAS.length} categorias`;
-
-      grade.innerHTML = CATEGORIAS.map((cat, index) => `
-        <article
-          onclick="abrirCategoria(${index})"
-          class="card-categoria group cursor-pointer rounded-2xl overflow-hidden bg-slate-900/90 border border-slate-800 flex flex-col"
-        >
-          <div class="relative aspect-video w-full overflow-hidden bg-slate-950">
+        card.innerHTML = `
+          <div class="relative aspect-[16/10] w-full overflow-hidden bg-slate-950">
             <img
               src="${cat.imagem}"
               alt="${cat.nome}"
-              loading="lazy"
-              onerror="this.onerror=null; this.src='${cat.fallbackImagem}';"
+              onerror="this.onerror=null;this.src='${cat.fallbackImagem}'"
               class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
             />
-            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/20 to-transparent"></div>
-            <span class="absolute bottom-3 left-3 text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-950/80 border border-slate-700/80 text-sky-300">
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/25 to-transparent"></div>
+            <span class="absolute top-3 right-3 text-xs font-bold px-2.5 py-1 rounded-full bg-slate-950/80 border border-slate-700/80 text-sky-300 backdrop-blur-xs">
               ${cat.personagens.length} ${cat.personagens.length === 1 ? 'personagem' : 'personagens'}
             </span>
           </div>
-
           <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between">
             <div>
-              <h2 class="text-lg sm:text-xl font-bold text-white group-hover:text-sky-300 transition">
-                ${cat.nome}
-              </h2>
-              <p class="text-sm text-slate-400 mt-1">
-                ${cat.descricao}
-              </p>
+              <h2 class="text-lg font-extrabold text-white group-hover:text-sky-300 transition">${cat.nome}</h2>
+              <p class="text-xs sm:text-sm text-slate-400 mt-1">${cat.descricao}</p>
             </div>
-            <div class="mt-4 text-xs font-bold uppercase tracking-wider text-sky-400 flex items-center gap-1">
-              <span>Ver personagens</span>
-              <span>→</span>
+            <div class="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-sky-400">
+              <span>Explorar categoria</span>
+              <span class="group-hover:translate-x-1 transition">→</span>
             </div>
           </div>
-        </article>
-      `).join('');
+        `;
+        gradeCategoriasEl.appendChild(card);
+      });
     }
 
-    function abrirCategoria(indexCat) {
-      const cat = CATEGORIAS[indexCat];
-      if (!cat) return;
+    function abrirCategoria(categoriaId) {
+      const encontrada = CATEGORIAS.find((c) => c.id === categoriaId);
+      if (!encontrada) return;
 
-      categoriaAtual = cat;
+      categoriaAtual = encontrada;
+      secaoCategoriasEl.classList.add('hidden');
+      secaoPersonagensEl.classList.remove('hidden');
 
-      const secaoCat = document.getElementById('secao-categorias');
-      const secaoPers = document.getElementById('secao-personagens');
-      const gradePers = document.getElementById('grade-personagens');
-      const btnVoltar = document.getElementById('btn-voltar');
-      const tituloTopo = document.getElementById('titulo-topo');
-      const subtituloTopo = document.getElementById('subtitulo-topo');
-      const contador = document.getElementById('contador-itens');
+      btnVoltarEl.classList.remove('hidden');
+      btnVoltarEl.classList.add('inline-flex');
 
-      secaoCat.classList.add('hidden');
-      secaoPers.classList.remove('hidden');
-      btnVoltar.classList.remove('hidden');
-      btnVoltar.classList.add('flex');
+      tituloTopoEl.textContent = encontrada.nome;
+      subtituloTopoEl.textContent = encontrada.descricao;
+      contadorItensEl.textContent = `${encontrada.personagens.length} ${encontrada.personagens.length === 1 ? 'personagem' : 'personagens'}`;
 
-      tituloTopo.textContent = cat.nome;
-      subtituloTopo.textContent = cat.descricao;
-      contador.textContent = `${cat.personagens.length} ${cat.personagens.length === 1 ? 'personagem' : 'personagens'}`;
-
-      gradePers.innerHTML = cat.personagens.map((pers, idxPers) => {
-        const qtdModelos = Array.isArray(pers.modelos) ? pers.modelos.length : 1;
-        return `
-          <article
-            onclick="abrirPersonagem3D(${indexCat}, ${idxPers})"
-            class="card-personagem group cursor-pointer rounded-2xl overflow-hidden bg-slate-900/80 border border-slate-800 flex flex-col"
-          >
-            <div class="relative aspect-video w-full overflow-hidden bg-slate-950">
-              <img
-                src="${pers.imagem}"
-                alt="${pers.nome}"
-                loading="lazy"
-                onerror="this.onerror=null; this.src='${pers.fallbackImagem}';"
-                class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
-              />
-              <div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-transparent to-transparent"></div>
-              <span class="absolute top-3 right-3 text-xs font-semibold px-2.5 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-200">
-                ${qtdModelos > 1 ? `${qtdModelos} modelos 3D` : '1 modelo 3D'}
-              </span>
-            </div>
-
-            <div class="p-4 flex-1 flex flex-col justify-between">
-              <div>
-                <h3 class="text-base sm:text-lg font-bold text-white group-hover:text-indigo-300 transition">
-                  ${pers.nome}
-                </h3>
-                <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
-                  ${pers.subtitulo || cat.nome}
-                </p>
-              </div>
-              <div class="mt-4 inline-flex items-center justify-center w-full py-2.5 px-4 rounded-xl bg-sky-600/90 group-hover:bg-sky-500 text-white text-sm font-bold transition">
-                Abrir em 3D
-              </div>
-            </div>
-          </article>
-        `;
-      }).join('');
-
+      renderizarPersonagens(encontrada);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function voltarParaCategorias() {
-      renderizarCategorias();
+      categoriaAtual = null;
+      secaoPersonagensEl.classList.add('hidden');
+      secaoCategoriasEl.classList.remove('hidden');
+
+      btnVoltarEl.classList.add('hidden');
+      btnVoltarEl.classList.remove('inline-flex');
+
+      tituloTopoEl.textContent = 'Galeria 3D';
+      subtituloTopoEl.textContent = 'Escolha uma categoria para explorar os personagens';
+      contadorItensEl.textContent = `${CATEGORIAS.length} categorias`;
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    async function listarArquivosRepos() {
-      await Promise.all(
-        REPOS.map(async (repo) => {
-          for (const branch of ['main', 'master']) {
-            try {
-              const resp = await fetch(
-                `https://api.github.com/repos/${GITHUB_USER}/${repo}/git/trees/${branch}?recursive=1`
-              );
-              if (!resp.ok) continue;
-              const data = await resp.json();
-              if (Array.isArray(data.tree)) {
-                arquivosPorRepo[repo] = {
-                  branch,
-                  files: data.tree
-                    .filter((item) => item.type === 'blob' && item.path.toLowerCase().endsWith('.glb'))
-                    .map((item) => item.path)
-                };
-                imagensPorRepo[repo] = {
-                  branch,
-                  files: data.tree
-                    .filter((item) => item.type === 'blob' && /\.(jpe?g|png|webp|gif)$/i.test(item.path))
-                    .map((item) => item.path)
-                };
-                break;
-              }
-            } catch (e) {
-              // Ignora erro ao listar um repositório específico
-            }
-          }
-        })
-      );
+    function renderizarPersonagens(categoria) {
+      gradePersonagensEl.innerHTML = '';
+      categoria.personagens.forEach((personagem) => {
+        const totalModelos = Array.isArray(personagem.modelos) ? personagem.modelos.length : 0;
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.onclick = () => abrirPersonagem3D(personagem);
+        card.className = 'card-personagem group text-left rounded-2xl overflow-hidden bg-slate-900/90 border border-slate-800 flex flex-col cursor-pointer shadow-lg';
+
+        card.innerHTML = `
+          <div class="relative aspect-[16/10] w-full overflow-hidden bg-slate-950">
+            <img
+              src="${personagem.imagem}"
+              alt="${personagem.nome}"
+              onerror="this.onerror=null;this.src='${personagem.fallbackImagem}'"
+              class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent"></div>
+            <span class="absolute top-3 right-3 text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-950/85 border border-indigo-500/40 text-indigo-200 backdrop-blur-xs">
+              ${totalModelos} ${totalModelos === 1 ? 'modelo 3D' : 'modelos 3D'}
+            </span>
+          </div>
+          <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between">
+            <div>
+              <h3 class="text-lg font-extrabold text-white group-hover:text-indigo-300 transition">${personagem.nome}</h3>
+              <p class="text-xs sm:text-sm text-slate-400 mt-1">${personagem.subtitulo || categoria.nome}</p>
+            </div>
+            <div class="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-indigo-400">
+              <span>Visualizar em 3D</span>
+              <span class="group-hover:translate-x-1 transition">→</span>
+            </div>
+          </div>
+        `;
+        gradePersonagensEl.appendChild(card);
+      });
     }
 
-    function expandirVariacoesUrl(url) {
-      if (!url) return [];
-      const variacoes = [url];
-
-      if (url.includes('raw.githubusercontent.com')) {
-        const jsdelivrUrl = url
-          .replace('https://raw.githubusercontent.com/', 'https://cdn.jsdelivr.net/gh/')
-          .replace('/main/', '@main/');
-        variacoes.push(jsdelivrUrl);
-        variacoes.push(`https://corsproxy.io/?${encodeURIComponent(url)}`);
-        variacoes.push(`https://corsproxy.io/?${encodeURIComponent(jsdelivrUrl)}`);
-        variacoes.push(url.replace('/main/', '/master/'));
-      }
-
-      return variacoes;
-    }
-
-    function montarFilaUrls(pers, urlPrincipal) {
-      const urls = [...expandirVariacoesUrl(urlPrincipal)];
-
-      const chaves = pers.palavrasChave || [pers.nome.toLowerCase()];
-      for (const repo of REPOS) {
-        const info = arquivosPorRepo[repo];
-        const lista = Array.isArray(info) ? info : (info && info.files) || [];
-        const branch = (info && info.branch) || 'main';
-        for (const path of lista) {
-          const lower = path.toLowerCase();
-          if (chaves.some((k) => lower.includes(k.toLowerCase()))) {
-            const encoded = path
-              .split('/')
-              .map(encodeURIComponent)
-              .join('/');
-            urls.push(
-              ...expandirVariacoesUrl(
-                `https://raw.githubusercontent.com/${GITHUB_USER}/${repo}/${branch}/${encoded}`
-              )
-            );
-          }
-        }
-      }
-
-      return Array.from(new Set(urls.filter(Boolean)));
-    }
-
-    function atualizarControlesModelo() {
-      const total = personagemAtual && Array.isArray(personagemAtual.modelos)
-        ? personagemAtual.modelos.length
-        : 1;
-      const badge = document.getElementById('badge-modelo');
-      const btnPrev = document.getElementById('btn-modelo-anterior');
-      const btnNext = document.getElementById('btn-proximo-modelo');
-
-      if (badge) {
-        badge.textContent = `Modelo ${indiceModeloAtual + 1}/${total}`;
-      }
-
-      const mostrarSetas = total > 1;
-      if (btnPrev) {
-        btnPrev.classList.toggle('hidden', !mostrarSetas);
-        btnPrev.classList.toggle('flex', mostrarSetas);
-      }
-      if (btnNext) {
-        btnNext.classList.toggle('hidden', !mostrarSetas);
-        btnNext.classList.toggle('flex', mostrarSetas);
-      }
-    }
-
-    function carregarModeloSelecionado() {
-      if (!personagemAtual) return;
-      const modelos = Array.isArray(personagemAtual.modelos) && personagemAtual.modelos.length > 0
-        ? personagemAtual.modelos
-        : [];
-      const urlPrincipal = modelos[indiceModeloAtual] || modelos[0] || '';
-
-      idSessao++;
-      indiceFila = 0;
-      filaUrls = montarFilaUrls(personagemAtual, urlPrincipal);
-      atualizarControlesModelo();
-      tentarProximoUrl(idSessao);
-    }
-
-    function montarFilaFundo(pers) {
-      const lista = [];
-      if (pers.fundo3d) {
-        lista.push(...expandirVariacoesUrl(pers.fundo3d));
-        lista.push(...expandirVariacoesUrl(pers.fundo3d.replace(/\.jpeg$/i, '.jpg')));
-        lista.push(...expandirVariacoesUrl(pers.fundo3d.replace(/\.jpeg$/i, '.png')));
-      }
-      return Array.from(new Set(lista.filter(Boolean)));
-    }
-
-    function abrirPersonagem3D(indexCat, indexPers) {
-      const cat = CATEGORIAS[indexCat];
-      if (!cat) return;
-      const pers = cat.personagens[indexPers];
-      if (!pers) return;
-
-      categoriaAtual = cat;
-      personagemAtual = pers;
+    function abrirPersonagem3D(personagem) {
+      personagemAtual = personagem;
+      modelosAtuais = Array.isArray(personagem.modelos) ? [...personagem.modelos] : [];
       indiceModeloAtual = 0;
 
-      const tela3d = document.getElementById('tela-3d');
-      const nome3d = document.getElementById('nome-3d');
-      const cat3d = document.getElementById('categoria-3d');
-      const fundo3d = document.getElementById('fundo-3d');
-      const overlayFundo3d = document.getElementById('overlay-fundo-3d');
+      nome3dEl.textContent = personagem.nome;
+      categoria3dEl.textContent = categoriaAtual ? categoriaAtual.nome : 'Galeria 3D';
 
-      if (nome3d) nome3d.textContent = pers.nome;
-      if (cat3d) cat3d.textContent = `${cat.nome} • ${pers.subtitulo || ''}`;
-
-      if (fundo3d && overlayFundo3d) {
-        if (pers.fundo3d) {
-          const urlsFundo = montarFilaFundo(pers);
-          let idxFundo = 0;
-
-          const tentarProximoFundo = () => {
-            if (idxFundo >= urlsFundo.length) {
-              fundo3d.classList.add('hidden');
-              overlayFundo3d.classList.add('hidden');
-              return;
-            }
-            const baseUrl = urlsFundo[idxFundo++];
-            const sep = baseUrl.includes('?') ? '&' : '?';
-            fundo3d.src = `${baseUrl}${sep}t=${Date.now()}`;
-          };
-
-          fundo3d.onerror = tentarProximoFundo;
-          tentarProximoFundo();
-          fundo3d.classList.remove('hidden');
-          overlayFundo3d.classList.remove('hidden');
-        } else {
-          fundo3d.removeAttribute('src');
-          fundo3d.classList.add('hidden');
-          overlayFundo3d.classList.add('hidden');
-        }
+      if (personagem.fundo3d) {
+        fundo3dEl.src = personagem.fundo3d;
+        fundo3dEl.classList.remove('hidden');
+        overlayFundo3dEl.classList.remove('hidden');
+      } else {
+        fundo3dEl.src = '';
+        fundo3dEl.classList.add('hidden');
+        overlayFundo3dEl.classList.add('hidden');
       }
 
-      if (tela3d) {
-        tela3d.classList.remove('hidden');
-      }
+      tela3dEl.classList.remove('hidden');
       document.body.style.overflow = 'hidden';
 
-      carregarModeloSelecionado();
+      atualizarSetasModelos();
+      carregarModeloAtual();
     }
 
-    function alternarModelo(delta) {
-      if (!personagemAtual || !Array.isArray(personagemAtual.modelos) || personagemAtual.modelos.length <= 1) {
-        return;
+    function atualizarSetasModelos() {
+      const temVarios = modelosAtuais.length > 1;
+      if (temVarios) {
+        btnAnteriorEl.classList.remove('hidden');
+        btnAnteriorEl.classList.add('flex');
+        btnProximoEl.classList.remove('hidden');
+        btnProximoEl.classList.add('flex');
+      } else {
+        btnAnteriorEl.classList.add('hidden');
+        btnAnteriorEl.classList.remove('flex');
+        btnProximoEl.classList.add('hidden');
+        btnProximoEl.classList.remove('flex');
       }
-      const total = personagemAtual.modelos.length;
-      indiceModeloAtual = (indiceModeloAtual + delta + total) % total;
-      carregarModeloSelecionado();
     }
 
-    function tentarProximoUrl(sessao) {
-      if (sessao !== idSessao) return;
+    function carregarModeloAtual() {
+      if (!modelosAtuais.length) return;
+      const urlModelo = modelosAtuais[indiceModeloAtual];
+      badgeModeloEl.textContent = `Modelo ${indiceModeloAtual + 1}/${modelosAtuais.length}`;
 
-      const viewer = document.getElementById('viewer-3d');
-      const carregando = document.getElementById('carregando-3d');
-      const textoPct = document.getElementById('texto-porcentagem');
+      textoPorcentagemEl.textContent = 'Carregando 3D... 0%';
+      carregando3dEl.classList.remove('hidden');
 
-      if (!viewer) return;
+      viewer3dEl.removeAttribute('src');
+      requestAnimationFrame(() => {
+        viewer3dEl.setAttribute('src', urlModelo);
+      });
+    }
 
-      if (indiceFila >= filaUrls.length) {
-        limparTimerTentativa();
-        if (carregando) carregando.classList.remove('hidden');
-        if (textoPct) {
-          textoPct.textContent = 'Não foi possível carregar este 3D agora.';
-        }
-        return;
-      }
-
-      if (carregando) {
-        carregando.classList.remove('hidden');
-      }
-      if (textoPct) {
-        textoPct.textContent = 'Carregando 3D... 0%';
-      }
-
-      const url = filaUrls[indiceFila++];
-      limparTimerTentativa();
-
-      timerTimeoutTentativa = setTimeout(() => {
-        if (sessao === idSessao) {
-          tentarProximoUrl(sessao);
-        }
-      }, 9000);
-
-      viewer.setAttribute('src', url);
+    function alternarModelo(direcao) {
+      if (modelosAtuais.length <= 1) return;
+      indiceModeloAtual = (indiceModeloAtual + direcao + modelosAtuais.length) % modelosAtuais.length;
+      carregarModeloAtual();
     }
 
     function recarregar3D() {
-      try {
-        idSessao++;
-        indiceFila = 0;
-        tentarProximoUrl(idSessao);
-      } catch (e) {
-        // Evita erro ao recarregar
-      }
+      if (!modelosAtuais.length) return;
+      const baseUrl = modelosAtuais[indiceModeloAtual].split('?')[0];
+      textoPorcentagemEl.textContent = 'Carregando 3D... 0%';
+      carregando3dEl.classList.remove('hidden');
+      viewer3dEl.removeAttribute('src');
+      requestAnimationFrame(() => {
+        viewer3dEl.setAttribute('src', `${baseUrl}?t=${Date.now()}`);
+      });
     }
 
     function fechar3D() {
-      idSessao++;
-      limparTimerTentativa();
-      const viewer = document.getElementById('viewer-3d');
-      if (viewer) {
-        viewer.removeAttribute('src');
-      }
-      const fundo3d = document.getElementById('fundo-3d');
-      const overlayFundo3d = document.getElementById('overlay-fundo-3d');
-      if (fundo3d) {
-        fundo3d.removeAttribute('src');
-        fundo3d.classList.add('hidden');
-      }
-      if (overlayFundo3d) {
-        overlayFundo3d.classList.add('hidden');
-      }
-      const tela3d = document.getElementById('tela-3d');
-      if (tela3d) {
-        tela3d.classList.add('hidden');
-      }
+      tela3dEl.classList.add('hidden');
+      viewer3dEl.removeAttribute('src');
+      carregando3dEl.classList.add('hidden');
       document.body.style.overflow = '';
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
-      try {
-        inicializarAreaPix();
-        renderizarCategorias();
-        listarArquivosRepos();
-      } catch (e) {
-        // Garante que a página abra normalmente mesmo sem conexão com a API
+    viewer3dEl.addEventListener('progress', (event) => {
+      const total = event.detail ? event.detail.totalProgress : 0;
+      const pct = Math.min(100, Math.max(0, Math.round(total * 100)));
+      textoPorcentagemEl.textContent = `Carregando 3D... ${pct}%`;
+      if (pct >= 100) {
+        setTimeout(() => carregando3dEl.classList.add('hidden'), 250);
       }
-
-      const viewer = document.getElementById('viewer-3d');
-      const carregando = document.getElementById('carregando-3d');
-      const textoPct = document.getElementById('texto-porcentagem');
-
-      if (!viewer) return;
-
-      viewer.addEventListener('progress', (e) => {
-        const pct = e.detail && typeof e.detail.totalProgress === 'number'
-          ? Math.round(e.detail.totalProgress * 100)
-          : 0;
-        if (pct > 0) {
-          limparTimerTentativa();
-        }
-        if (textoPct) {
-          textoPct.textContent = `Carregando 3D... ${pct}%`;
-        }
-      });
-
-      viewer.addEventListener('load', () => {
-        limparTimerTentativa();
-        if (textoPct) {
-          textoPct.textContent = 'Carregando 3D... 100%';
-        }
-        setTimeout(() => {
-          if (carregando) {
-            carregando.classList.add('hidden');
-          }
-        }, 120);
-      });
-
-      viewer.addEventListener('error', () => {
-        limparTimerTentativa();
-        tentarProximoUrl(idSessao);
-      });
     });
+
+    viewer3dEl.addEventListener('load', () => {
+      carregando3dEl.classList.add('hidden');
+    });
+
+    viewer3dEl.addEventListener('error', () => {
+      textoPorcentagemEl.textContent = 'Não foi possível carregar este modelo 3D.';
+      setTimeout(() => carregando3dEl.classList.add('hidden'), 1800);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (tela3dEl.classList.contains('hidden')) return;
+      if (e.key === 'Escape') fechar3D();
+      if (e.key === 'ArrowLeft') alternarModelo(-1);
+      if (e.key === 'ArrowRight') alternarModelo(1);
+    });
+
+    renderizarCategorias();
   </script>
 </body>
 </html>
