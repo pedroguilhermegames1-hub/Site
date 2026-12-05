@@ -259,7 +259,7 @@
     const CHAVE_PIX_ALEATORIA = '834c4903-2e9e-4ac6-9ae8-41c286911075';
 
     // Repositórios conhecidos onde os arquivos .glb e imagens estão armazenados
-    const REPOS = ['Mo', 'Hynnyb', 'Modelo-3s', 'I', 'Ym', 'modelos-3d', 'modelo-3D', 'Y', 'O', 'Arrogante', 'Ndnsn', 'Vhi', 'Iddkk'];
+    const REPOS = ['Mo', 'Hynnyb', 'Modelo-3s', 'I', 'Ym', 'modelos-3d', 'modelo-3D', 'Y', 'O', 'Arrogante', 'Ndnsn', 'Vhi', 'Iddkk', 'Znznxnb', 'Jnnini'];
 
     // Dicionário preenchido dinamicamente via API do GitHub (com fallback para main/master)
     const arquivosPorRepo = {};
@@ -453,11 +453,12 @@
             nome: 'Springtrap',
             subtitulo: 'Fazbear\'s Fright',
             imagem: rawUrl('I', 'IMG_6751.jpeg'),
+            fundo3d: rawUrl('Jnnini', 'IMG_6937.jpeg'),
             fallbackImagem: placeholderImg('Springtrap', '1a2e05', 'bef264'),
             palavrasChave: ['springtrap'],
             modelos: [
-              rawUrl('I', 'Springtrap.glb'),
-              rawUrl('Vhi', 'Springtrap.glb')
+              rawUrl('Vhi', 'Springtrap.glb'),
+              rawUrl('Ym', 'Withered Freddy Fazbear.glb')
             ]
           }
         ]
@@ -499,6 +500,17 @@
             modelos: [
               rawUrl('Vhi', 'Xenomorph.glb'),
               rawUrl('Vhi', 'Mind Flayer.glb')
+            ]
+          },
+          {
+            nome: 'Demogorgon',
+            subtitulo: 'Stranger Things • Mundo Invertido',
+            imagem: rawUrl('Znznxnb', 'IMG_6925.jpeg'),
+            fundo3d: rawUrl('Znznxnb', 'IMG_6926.jpeg'),
+            fallbackImagem: placeholderImg('Demogorgon', '450a0a', 'fecaca'),
+            palavrasChave: ['demogorgon'],
+            modelos: [
+              rawUrl('Znznxnb', 'Demogorgon.glb')
             ]
           }
         ]
