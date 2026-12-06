@@ -66,12 +66,12 @@
         <button
           id="btn-voltar"
           type="button"
-          onclick="voltarParaCategorias()"
+          onclick="voltarNivelAnterior()"
           class="hidden items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-xs sm:text-sm font-semibold text-slate-100 transition cursor-pointer shrink-0"
-          aria-label="Voltar para categorias"
+          aria-label="Voltar"
         >
           <span>←</span>
-          <span>Categorias</span>
+          <span id="texto-btn-voltar">Categorias</span>
         </button>
 
         <!-- Logo circular Universo 3D -->
@@ -129,7 +129,7 @@
 
       <div class="flex items-center gap-2 shrink-0">
         <div id="contador-itens" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-slate-900 border border-slate-800 text-sky-400 shrink-0">
-          4 categorias
+          5 categorias
         </div>
       </div>
     </div>
@@ -751,6 +751,36 @@
             ]
           }
         ]
+      },
+      {
+        id: 'anime',
+        nome: 'Anime',
+        descricao: 'Personagens icônicos do universo dos animes em 3D',
+        imagem: rawUrl('Bububb', 'IMG_7081.jpeg'),
+        fallbackImagem: placeholderImg('Anime', '1e1b4b', 'c4b5fd'),
+        subcategorias: [
+          {
+            id: 'jujutsu-kaisen',
+            nome: 'Jujutsu Kaisen',
+            descricao: 'Feiticeiros e maldições de Jujutsu Kaisen em 3D',
+            imagem: rawUrl('Bububb', 'IMG_7086.jpeg'),
+            fallbackImagem: placeholderImg('Jujutsu Kaisen', '18181b', 'f87171'),
+            personagens: [
+              {
+                nome: 'Sukuna',
+                subtitulo: 'Rei das Maldições • Jujutsu Kaisen',
+                imagem: rawUrl('Bububb', 'IMG_7083.jpeg'),
+                fundo3d: rawUrl('Bububb', 'IMG_7084.jpeg'),
+                fallbackImagem: placeholderImg('Sukuna', '450a0a', 'fca5a5'),
+                modelos: [
+                  rawUrl('Bububb', 'Sukuna.glb'),
+                  rawUrl('Bububb', 'Sukuna (1).glb')
+                ]
+              }
+            ]
+          }
+        ],
+        personagens: []
       }
     ];
 
@@ -759,6 +789,7 @@
     const secaoPersonagensEl = document.getElementById('secao-personagens');
     const gradePersonagensEl = document.getElementById('grade-personagens');
     const btnVoltarEl = document.getElementById('btn-voltar');
+    const textoBtnVoltarEl = document.getElementById('texto-btn-voltar');
     const tituloTopoEl = document.getElementById('titulo-topo');
     const subtituloTopoEl = document.getElementById('subtitulo-topo');
     const contadorItensEl = document.getElementById('contador-itens');
@@ -779,6 +810,7 @@
     const btnJaFizPixEl = document.getElementById('btn-ja-fiz-pix');
 
     let categoriaAtual = null;
+    let subcategoriaAtual = null;
     let personagemAtual = null;
     let modelosAtuais = [];
     let indiceModeloAtual = 0;
@@ -866,7 +898,7 @@
     // Fecha o modal 3D, volta para a tela de categorias e rola direto até a área de Pix
     function irParaAreaPix() {
       fechar3D();
-      if (categoriaAtual) {
+      if (categoriaAtual || subcategoriaAtual) {
         voltarParaCategorias();
       }
       const secaoApoioEl = document.getElementById('secao-apoio');
@@ -1167,6 +1199,12 @@
       if (!gradeCategoriasEl) return;
       gradeCategoriasEl.innerHTML = '';
       CATEGORIAS.forEach((cat) => {
+        const temSubcategorias = Array.isArray(cat.subcategorias) && cat.subcategorias.length > 0;
+        const qtdItens = temSubcategorias ? cat.subcategorias.length : cat.personagens.length;
+        const rotuloQtd = temSubcategorias
+          ? `${qtdItens} ${qtdItens === 1 ? 'anime' : 'animes'}`
+          : `${qtdItens} ${qtdItens === 1 ? 'personagem' : 'personagens'}`;
+
         const card = document.createElement('button');
         card.type = 'button';
         card.onclick = () => abrirCategoria(cat.id);
@@ -1182,7 +1220,7 @@
             />
             <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/25 to-transparent"></div>
             <span class="absolute top-3 right-3 text-xs font-bold px-2.5 py-1 rounded-full bg-slate-950/80 border border-slate-700/80 text-sky-300 backdrop-blur-xs">
-              ${cat.personagens.length} ${cat.personagens.length === 1 ? 'personagem' : 'personagens'}
+              ${rotuloQtd}
             </span>
           </div>
           <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between">
@@ -1202,17 +1240,79 @@
       });
     }
 
-    // Abre uma categoria e exibe seus personagens
+    // Abre uma categoria e exibe suas subcategorias (animes) ou seus personagens
     function abrirCategoria(categoriaId) {
       const encontrada = CATEGORIAS.find((c) => c.id === categoriaId);
       if (!encontrada) return;
 
       categoriaAtual = encontrada;
+      subcategoriaAtual = null;
       secaoCategoriasEl.classList.add('hidden');
       secaoPersonagensEl.classList.remove('hidden');
 
       btnVoltarEl.classList.remove('hidden');
       btnVoltarEl.classList.add('inline-flex');
+      if (textoBtnVoltarEl) textoBtnVoltarEl.textContent = 'Categorias';
+
+      tituloTopoEl.textContent = encontrada.nome;
+      subtituloTopoEl.textContent = encontrada.descricao;
+
+      if (Array.isArray(encontrada.subcategorias) && encontrada.subcategorias.length > 0) {
+        contadorItensEl.textContent = `${encontrada.subcategorias.length} ${encontrada.subcategorias.length === 1 ? 'anime' : 'animes'}`;
+        renderizarSubcategorias(encontrada.subcategorias);
+      } else {
+        contadorItensEl.textContent = `${encontrada.personagens.length} ${encontrada.personagens.length === 1 ? 'personagem' : 'personagens'}`;
+        renderizarPersonagens(encontrada.personagens);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Renderiza as subcategorias de animes dentro da categoria Anime
+    function renderizarSubcategorias(listaSubcategorias) {
+      gradePersonagensEl.innerHTML = '';
+      listaSubcategorias.forEach((sub) => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.onclick = () => abrirSubcategoria(sub.id);
+        card.className = 'card-categoria group text-left rounded-2xl overflow-hidden bg-slate-900/90 border border-slate-800 flex flex-col cursor-pointer shadow-lg';
+
+        card.innerHTML = `
+          <div class="relative aspect-[16/10] w-full overflow-hidden bg-white">
+            <img
+              src="${sub.imagem}"
+              alt="${sub.nome}"
+              onerror="this.onerror=null;this.src='${sub.fallbackImagem}'"
+              class="w-full h-full object-contain p-2 group-hover:scale-105 transition duration-300"
+            />
+            <span class="absolute top-3 right-3 text-xs font-bold px-2.5 py-1 rounded-full bg-slate-950/85 border border-slate-700/80 text-sky-300 backdrop-blur-xs">
+              ${sub.personagens.length} ${sub.personagens.length === 1 ? 'personagem' : 'personagens'}
+            </span>
+          </div>
+          <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between">
+            <div>
+              <h2 class="text-lg font-extrabold text-white group-hover:text-sky-300 transition">${sub.nome}</h2>
+              <p class="text-xs sm:text-sm text-slate-400 mt-1">${sub.descricao}</p>
+            </div>
+            <div class="mt-4 flex items-center justify-between gap-2 text-xs font-bold">
+              <span class="inline-flex items-center gap-1.5 text-sky-400">
+                <span>Explorar anime</span>
+                <span class="group-hover:translate-x-1 transition">→</span>
+              </span>
+            </div>
+          </div>
+        `;
+        gradePersonagensEl.appendChild(card);
+      });
+    }
+
+    // Abre uma subcategoria (anime) e exibe seus personagens
+    function abrirSubcategoria(subcategoriaId) {
+      if (!categoriaAtual || !Array.isArray(categoriaAtual.subcategorias)) return;
+      const encontrada = categoriaAtual.subcategorias.find((s) => s.id === subcategoriaId);
+      if (!encontrada) return;
+
+      subcategoriaAtual = encontrada;
+      if (textoBtnVoltarEl) textoBtnVoltarEl.textContent = categoriaAtual.nome;
 
       tituloTopoEl.textContent = encontrada.nome;
       subtituloTopoEl.textContent = encontrada.descricao;
@@ -1222,14 +1322,25 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    // Volta um nível na navegação (Personagens do Anime -> Animes -> Categorias Principais)
+    function voltarNivelAnterior() {
+      if (subcategoriaAtual && categoriaAtual) {
+        abrirCategoria(categoriaAtual.id);
+        return;
+      }
+      voltarParaCategorias();
+    }
+
     // Volta da lista de personagens para as categorias
     function voltarParaCategorias() {
       categoriaAtual = null;
+      subcategoriaAtual = null;
       secaoPersonagensEl.classList.add('hidden');
       secaoCategoriasEl.classList.remove('hidden');
 
       btnVoltarEl.classList.add('hidden');
       btnVoltarEl.classList.remove('inline-flex');
+      if (textoBtnVoltarEl) textoBtnVoltarEl.textContent = 'Categorias';
 
       tituloTopoEl.textContent = 'Universo 3D';
       subtituloTopoEl.textContent = 'Criação e Inspiração Digital • Escolha uma categoria';
@@ -1293,7 +1404,9 @@
       indiceModeloAtual = 0;
 
       nome3dEl.textContent = personagem.nome;
-      categoria3dEl.textContent = categoriaAtual ? categoriaAtual.nome : 'Universo 3D';
+      categoria3dEl.textContent = subcategoriaAtual
+        ? `${categoriaAtual.nome} • ${subcategoriaAtual.nome}`
+        : (categoriaAtual ? categoriaAtual.nome : 'Universo 3D');
       if (avisoDoacao3dEl) {
         avisoDoacao3dEl.classList.add('hidden');
       }
