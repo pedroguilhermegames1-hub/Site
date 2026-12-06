@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Universo 3D</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3CradialGradient id='bg' cx='50%25' cy='45%25' r='55%25'%3E%3Cstop offset='0%25' stop-color='%230c2d48'/%3E%3Cstop offset='65%25' stop-color='%23071526'/%3E%3Cstop offset='100%25' stop-color='%23030812'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='60' cy='60' r='58' fill='url(%23bg)'/%3E%3Ccircle cx='60' cy='60' r='44' fill='none' stroke='%2338bdf8' stroke-width='3'/%3E%3Cellipse cx='60' cy='42' rx='18' ry='7' fill='%3E%3Cstop offset='0%25' stop-color='%237dd3fc'/%3E%3C/ellipse%3E%3Ccircle cx='82' cy='40' r='7' fill='%2338bdf8'/%3E%3Ctext x='60' y='63' text-anchor="middle" font-family='Arial,sans-serif' font-weight="900" font-size="15" fill='%23e0f2fe'%3EU3D%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3CradialGradient id='bg' cx='50%25' cy='45%25' r='55%25'%3E%3Cstop offset='0%25' stop-color='%230c2d48'/%3E%3Cstop offset='65%25' stop-color='%23071526'/%3E%3Cstop offset='100%25' stop-color='%23030812'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='60' cy='60' r='58' fill='url(%23bg)'/%3E%3Ccircle cx='60' cy='60' r='44' fill='none' stroke='%2338bdf8' stroke-width='3'/%3E%3Cellipse cx='60' cy='42' rx='18' ry='7' fill='%3E%3Cstop offset='0%25' stop-color='%237dd3fc'/%3E%3C/ellipse%3E%3Ccircle cx='82' cy='40' r='7' fill='%338bdf8'/%3E%3Ctext x='60' y='63' text-anchor="middle" font-family='Arial,sans-serif' font-weight="900" font-size="15" fill='%23e0f2fe'%3EU3D%3C/text%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
   <style>
@@ -496,7 +496,8 @@
               rawUrl('Hynnyb', 'Withered Bonnie.glb'),
               rawUrl('Hynnyb', 'Bonnie.glb'),
               rawUrl('Iddkk', 'Bonnie.glb'),
-              rawUrl('Jnnini', 'Bonnie.glb')
+              rawUrl('Jnnini', 'Bonnie.glb'),
+              rawUrl('VgvvbnH', 'Withered Springtrap.glb')
             ]
           },
           {
@@ -506,7 +507,8 @@
             fallbackImagem: placeholderImg('Chica', '422006', 'fef08a'),
             modelos: [
               rawUrl('Hynnyb', 'Chicken Monster.glb'),
-              rawUrl('Iddkk', 'Chica with Cupcake.glb')
+              rawUrl('Iddkk', 'Chica with Cupcake.glb'),
+              rawUrl('VgvvbnH', 'Nightmare Freddy.glb')
             ]
           },
           {
@@ -623,6 +625,109 @@
             fallbackImagem: placeholderImg('Predador', '052e16', 'bbf7d0'),
             modelos: [
               rawUrl('Jnnini', 'Predator.glb')
+            ]
+          }
+        ]
+      },
+      {
+        id: 'marvel',
+        nome: 'Marvel',
+        descricao: 'Heróis e trajes do universo Marvel em 3D',
+        imagem: rawUrl('modelo-3D', 'IMG_6660.jpeg'),
+        fallbackImagem: placeholderImg('Marvel', '450a0a', 'fca5a5'),
+        personagens: [
+          {
+            nome: 'Homem-Aranha',
+            subtitulo: 'Iron Spider • Universo Marvel',
+            imagem: rawUrl('Mo', 'IMG_6740.jpeg'),
+            fundo3d: rawUrl('Jnnini', 'IMG_6965.jpeg'),
+            fallbackImagem: placeholderImg('Homem-Aranha', '450a0a', 'fca5a5'),
+            modelos: [
+              rawUrl('VgvvbnH', 'Spider-Man with Iron Spider Arms.glb'),
+              rawUrl('modelos-3d', 'Meshy_AI_Spider_Man_20261202_texture.glb'),
+              rawUrl('I', 'Man in Spider-Man Mask.glb')
+            ]
+          },
+          {
+            nome: 'Cavaleiro da Lua',
+            subtitulo: 'Moon Knight • Universo Marvel',
+            imagem: rawUrl('Bubuib', 'IMG_7025.jpeg'),
+            fundo3d: rawUrl('Bubuib', 'IMG_7026.jpeg'),
+            fallbackImagem: placeholderImg('Cavaleiro da Lua', '1e293b', 'e2e8f0'),
+            modelos: [
+              rawUrl('Bubuib', 'Moon Knight Statue.glb')
+            ]
+          },
+          {
+            nome: 'Dr. Destino',
+            subtitulo: 'Doctor Doom • Latvéria',
+            imagem: rawUrl('Bubuib', 'IMG_6988.jpeg'),
+            fundo3d: rawUrl('Bubuib', 'IMG_6989.jpeg'),
+            fallbackImagem: placeholderImg('Dr. Destino', '052e16', 'bbf7d0'),
+            modelos: [
+              rawUrl('Gggg', 'Doctor Doom.glb')
+            ]
+          },
+          {
+            nome: 'Groot',
+            subtitulo: 'Guardiões da Galáxia • Universo Marvel',
+            imagem: rawUrl('Bubuib', 'IMG_7017.jpeg'),
+            fundo3d: rawUrl('Bubuib', 'IMG_7018.jpeg'),
+            fallbackImagem: placeholderImg('Groot', '291506', 'bef264'),
+            modelos: [
+              rawUrl('Bubuib', 'Groot.glb'),
+              rawUrl('Bubuib', 'Baby Groot.glb')
+            ]
+          },
+          {
+            nome: 'Deadpool',
+            subtitulo: 'Mercenário Tagarela • Universo Marvel',
+            imagem: rawUrl('Jnnini', 'IMG_6982.jpeg'),
+            fundo3d: rawUrl('Jnnini', 'IMG_6983.jpeg'),
+            fallbackImagem: placeholderImg('Deadpool', '450a0a', 'fca5a5'),
+            modelos: [
+              rawUrl('Jnnini', 'Deadpool.glb')
+            ]
+          },
+          {
+            nome: 'Venom',
+            subtitulo: 'Simbionte • Universo Marvel',
+            imagem: rawUrl('Mo', 'IMG_6731.jpeg'),
+            fundo3d: rawUrl('Jnnini', 'IMG_6962.jpeg'),
+            fallbackImagem: placeholderImg('Venom', '18181b', 'e4e4e7'),
+            modelos: [
+              rawUrl('modelo-3D', 'Venom.glb')
+            ]
+          },
+          {
+            nome: 'Hulk',
+            subtitulo: 'Gigante Esmeralda • Universo Marvel',
+            imagem: rawUrl('Mo', 'IMG_6728.jpeg'),
+            fundo3d: rawUrl('Jnnini', 'IMG_6963.jpeg'),
+            fallbackImagem: placeholderImg('Hulk', '052e16', '86efac'),
+            modelos: [
+              rawUrl('Modelo-3s', 'The Hulk.glb'),
+              rawUrl('Mo', 'Hulk.glb')
+            ]
+          },
+          {
+            nome: 'Thanos',
+            subtitulo: 'Titã Louco • Universo Marvel',
+            imagem: rawUrl('Mo', 'IMG_6729.jpeg'),
+            fundo3d: rawUrl('Jnnini', 'IMG_6964.jpeg'),
+            fallbackImagem: placeholderImg('Thanos', '2e1065', 'fde68a'),
+            modelos: [
+              rawUrl('modelo-3D', 'Meshy_AI_Titan_Warlord_20261202_texture.glb')
+            ]
+          },
+          {
+            nome: 'Carnificina',
+            subtitulo: 'Simbionte • Universo Marvel',
+            imagem: rawUrl('I', 'IMG_6752.jpeg'),
+            fundo3d: rawUrl('Jnnini', 'IMG_6961.jpeg'),
+            fallbackImagem: placeholderImg('Carnificina', '450a0a', 'fca5a5'),
+            modelos: [
+              rawUrl('I', 'Carnage.glb')
             ]
           }
         ]
