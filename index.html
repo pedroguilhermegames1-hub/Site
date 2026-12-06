@@ -23,7 +23,7 @@
     .card-categoria:hover {
       transform: translateY(-4px);
       border-color: rgba(56, 189, 248, 0.55);
-      box-shadow: 0 14px 30px -10px rgba(2, 132, 199, 0.28);
+      box-shadow: 0 14px 30px -10px rgba(2, 132, 299, 0.28);
     }
 
     .card-personagem {
@@ -453,107 +453,17 @@
               rawUrl('Bubuib', 'Robed Robot with Eye Screen.glb'),
               rawUrl('Bubuib', 'TV Head Robot.glb')
             ]
-          }
-        ]
-      },
-      {
-        id: 'marvel',
-        nome: 'Marvel',
-        descricao: 'Heróis e vilões do universo Marvel',
-        imagem: rawUrl('modelo-3D', 'IMG_6660.jpeg'),
-        fallbackImagem: placeholderImg('Marvel', '450a0a', 'fecaca'),
-        personagens: [
-          {
-            nome: 'Hulk',
-            subtitulo: 'Vingadores • Marvel',
-            imagem: rawUrl('Mo', 'IMG_6728.jpeg'),
-            fundo3d: rawUrl('Jnnini', 'IMG_6965.jpeg'),
-            fallbackImagem: placeholderImg('Hulk', '052e16', '86efac'),
-            modelos: [
-              rawUrl('Mo', 'Hulk.glb'),
-              rawUrl('Modelo-3s', 'The Hulk.glb')
-            ]
           },
           {
-            nome: 'Homem-Aranha',
-            subtitulo: 'Herói da Vizinhança • Marvel',
-            imagem: rawUrl('Mo', 'IMG_6740.jpeg'),
-            fundo3d: rawUrl('Jnnini', 'IMG_6962.jpeg'),
-            fallbackImagem: placeholderImg('Homem-Aranha', '450a0a', 'fecaca'),
+            nome: 'Poppy',
+            subtitulo: 'Capítulo 1 • Boneca Poppy',
+            imagem: rawUrl('VgvvbnH', 'IMG_7055.jpeg'),
+            fundo3d: rawUrl('VgvvbnH', 'IMG_7056.jpeg'),
+            cortarFabrica: true,
+            fallbackImagem: placeholderImg('Poppy', '450a0a', 'fca5a5'),
             modelos: [
-              rawUrl('I', 'Man in Spider-Man Mask.glb'),
-              rawUrl('modelos-3d', 'Meshy_AI_Spider_Man_20261202_texture.glb')
-            ]
-          },
-          {
-            nome: 'Venom',
-            subtitulo: 'Simbionte • Marvel',
-            imagem: rawUrl('Mo', 'IMG_6731.jpeg'),
-            fundo3d: rawUrl('Jnnini', 'IMG_6963.jpeg'),
-            fallbackImagem: placeholderImg('Venom', '090d16', 'e2e8f0'),
-            modelos: [
-              rawUrl('modelo-3D', 'Venom.glb')
-            ]
-          },
-          {
-            nome: 'Thanos',
-            subtitulo: 'Titã Louco • Marvel',
-            imagem: rawUrl('Mo', 'IMG_6729.jpeg'),
-            fundo3d: rawUrl('Jnnini', 'IMG_6961.jpeg'),
-            fallbackImagem: placeholderImg('Thanos', '2e1065', 'd8b4fe'),
-            modelos: [
-              rawUrl('modelo-3D', 'Meshy_AI_Titan_Warlord_20261202_texture.glb')
-            ]
-          },
-          {
-            nome: 'Carnificina',
-            subtitulo: 'Simbionte • Marvel',
-            imagem: rawUrl('I', 'IMG_6752.jpeg'),
-            fundo3d: rawUrl('Jnnini', 'IMG_6964.jpeg'),
-            fallbackImagem: placeholderImg('Carnificina', '450a0a', 'fca5a5'),
-            modelos: [
-              rawUrl('I', 'Carnage.glb')
-            ]
-          },
-          {
-            nome: 'Deadpool',
-            subtitulo: 'Mercenário Tagarela • Marvel',
-            imagem: rawUrl('Jnnini', 'IMG_6982.jpeg'),
-            fundo3d: rawUrl('Jnnini', 'IMG_6983.jpeg'),
-            fallbackImagem: placeholderImg('Deadpool', '450a0a', 'fca5a5'),
-            modelos: [
-              rawUrl('Jnnini', 'Deadpool.glb')
-            ]
-          },
-          {
-            nome: 'Doutor Destino',
-            subtitulo: 'Latvéria • Marvel',
-            imagem: rawUrl('Bubuib', 'IMG_6988.jpeg'),
-            fundo3d: rawUrl('Bubuib', 'IMG_6989.jpeg'),
-            fallbackImagem: placeholderImg('Doutor Destino', '052e16', 'bbf7d0'),
-            modelos: [
-              rawUrl('Gggg', 'Doctor Doom.glb')
-            ]
-          },
-          {
-            nome: 'Groot',
-            subtitulo: 'Guardiões da Galáxia • Marvel',
-            imagem: rawUrl('Bubuib', 'IMG_7017.jpeg'),
-            fundo3d: rawUrl('Bubuib', 'IMG_7018.jpeg'),
-            fallbackImagem: placeholderImg('Groot', '291506', 'fde68a'),
-            modelos: [
-              rawUrl('Bubuib', 'Groot.glb'),
-              rawUrl('Bubuib', 'Baby Groot.glb')
-            ]
-          },
-          {
-            nome: 'Cavaleiro da Lua',
-            subtitulo: 'Punho de Khonshu • Marvel',
-            imagem: rawUrl('Bubuib', 'IMG_7025.jpeg'),
-            fundo3d: rawUrl('Bubuib', 'IMG_7026.jpeg'),
-            fallbackImagem: placeholderImg('Cavaleiro da Lua', '1e293b', 'f8fafc'),
-            modelos: [
-              rawUrl('Bubuib', 'Moon Knight Statue.glb')
+              rawUrl('VgvvbnH', 'Red-haired doll.glb'),
+              rawUrl('VgvvbnH', 'Creepy Raggedy Doll.glb')
             ]
           }
         ]
@@ -748,6 +658,40 @@
     let modelosAtuais = [];
     let indiceModeloAtual = 0;
     let acaoPendenteDownload = null;
+
+    // Corta a barra superior (status/porcentagem) e a barra inferior do print da fábrica via canvas
+    function aplicarFundoCortadoFabrica(urlOriginal, imgEl) {
+      imgEl.style.transform = '';
+      imgEl.src = urlOriginal;
+
+      const loader = new Image();
+      loader.crossOrigin = 'anonymous';
+      loader.onload = function () {
+        try {
+          const w = loader.naturalWidth || loader.width;
+          const h = loader.naturalHeight || loader.height;
+          if (!w || !h) return;
+
+          // Remove ~6% do topo (barra de status/porcentagem) e ~11% da base (barra do print/navegador)
+          const corteTopo = Math.round(h * 0.06);
+          const corteBaixo = Math.round(h * 0.11);
+          const alturaCortada = Math.max(10, h - corteTopo - corteBaixo);
+
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = alturaCortada;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(loader, 0, corteTopo, w, alturaCortada, 0, 0, w, alturaCortada);
+          imgEl.src = canvas.toDataURL('image/jpeg', 0.92);
+        } catch (e) {
+          imgEl.style.transform = 'scale(1.18)';
+        }
+      };
+      loader.onerror = function () {
+        imgEl.style.transform = 'scale(1.18)';
+      };
+      loader.src = urlOriginal;
+    }
 
     // Verifica se o download já foi liberado neste navegador
     function doacaoEstaLiberada() {
@@ -1233,10 +1177,16 @@
       }
 
       if (personagem.fundo3d) {
-        fundo3dEl.src = personagem.fundo3d;
+        if (personagem.cortarFabrica) {
+          aplicarFundoCortadoFabrica(personagem.fundo3d, fundo3dEl);
+        } else {
+          fundo3dEl.style.transform = '';
+          fundo3dEl.src = personagem.fundo3d;
+        }
         fundo3dEl.classList.remove('hidden');
         overlayFundo3dEl.classList.remove('hidden');
       } else {
+        fundo3dEl.style.transform = '';
         fundo3dEl.src = '';
         fundo3dEl.classList.add('hidden');
         overlayFundo3dEl.classList.add('hidden');
